@@ -3,7 +3,6 @@
 -- Does not include production-level optimizations or advanced RLS policies
 
 -- Enable Row Level Security
-ALTER DATABASE postgres SET "app.jwt_secret" TO 'your-jwt-secret';
 
 -- Create users table
 CREATE TABLE IF NOT EXISTS users (
@@ -27,9 +26,9 @@ CREATE TABLE IF NOT EXISTS cancellations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE CASCADE,
   subscription_id UUID REFERENCES subscriptions(id) ON DELETE CASCADE,
-  variant TEXT NOT NULL CHECK (variant IN ('A', 'B')),
+  downsell_variant TEXT NOT NULL CHECK (downsell_variant IN ('A', 'B')),
   reason TEXT,
-  accepted_discount BOOLEAN DEFAULT FALSE,
+  accepted_downsell BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
