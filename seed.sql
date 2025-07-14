@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  price_usd INTEGER NOT NULL, -- Price in cents
+  monthly_price INTEGER NOT NULL, -- Price in USD cents
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending_cancel', 'cancelled')),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -62,7 +62,7 @@ INSERT INTO users (id, email) VALUES
 ON CONFLICT (email) DO NOTHING;
 
 -- Seed subscriptions with $25 and $29 plans
-INSERT INTO subscriptions (user_id, price_usd, status) VALUES
+INSERT INTO subscriptions (user_id, monthly_price, status) VALUES
   ('550e8400-e29b-41d4-a716-446655440001', 2500, 'active'), -- $25.00
   ('550e8400-e29b-41d4-a716-446655440002', 2900, 'active'), -- $29.00
   ('550e8400-e29b-41d4-a716-446655440003', 2500, 'active')  -- $25.00
