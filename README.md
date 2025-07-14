@@ -43,7 +43,7 @@ This repository contains:
 **Variant A**: No downsell screen
 **Variant B**: Show "$10 off" offer
 - Price $25 → $15, Price $29 → $19
-- **Accept** → Log action, take user back to profile page
+- **Accept** → Log action, take user back to profile page (NO ACTUAL PAYMENT PROCESSING REQUIRED)
 - **Decline** → Continue to reason selection in flow
 
 ### 3. Data Persistence
@@ -67,7 +67,7 @@ This repository contains:
 
 ## Out of Scope
 
-- **Payment processing** - Stub with comments or mocks
+- **Payment processing** - Stub with comments only
 - **User authentication** - Use mock user data
 - **Email notifications** - Not required
 - **Analytics tracking** - Focus on core functionality
