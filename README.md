@@ -11,7 +11,7 @@ Implement the Figma-designed cancellation journey exactly on mobile + desktop, p
 ## What's Provided
 
 This repository contains:
-- ✅ Next.js 14 + TypeScript + Tailwind scaffold
+- ✅ Next.js + TypeScript + Tailwind scaffold
 - ✅ `seed.sql` with users table (25/29 USD plans) and empty cancellations table
 - ✅ Local Supabase configuration for development
 - ✅ Basic Supabase client setup in `src/lib/supabase.ts`
@@ -47,7 +47,7 @@ This repository contains:
 - **Decline** → Continue to reason selection in flow
 
 ### 3. Data Persistence
-- Mark subscription as `pending_cancel` in database
+- Mark subscription as `pending_cancellation` in database
 - Create cancellation record with:
   - `user_id`
   - `downsell_variant` (A or B)
