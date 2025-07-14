@@ -22,9 +22,8 @@ const mockSubscriptionData = {
 };
 
 export default function ProfilePage() {
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [isNavigatingToJobs, setIsNavigatingToJobs] = useState(false);
   
   // New state for settings toggle
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
