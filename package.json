@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "db:reset": "echo 'Connect to your Supabase project and run: \\n\\npsql -h [your-host] -U [your-user] -d [your-db] -f seed.sql\\n\\nOr use Supabase CLI: supabase db reset'"
+    "db:reset": "supabase db reset",
+    "db:setup": "supabase start && PGPASSWORD=postgres psql -h localhost -p 54322 -U postgres -d postgres -f seed.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.5",
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.3.5",
+    "supabase": "^1.200.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
