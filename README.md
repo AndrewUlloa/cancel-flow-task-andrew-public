@@ -6,20 +6,19 @@ Convert an existing Figma design into a fully-functional subscription-cancellati
 
 ## Objective
 
-Implement the Figma-designed cancellation journey exactly on mobile + desktop, persist outcomes securely, and instrument the A/B discount logic.
+Implement the Figma-designed cancellation journey exactly on mobile + desktop, persist outcomes securely, and instrument the A/B downsell logic.
 
 ## What's Provided
 
 This repository contains:
 - ✅ Next.js 14 + TypeScript + Tailwind scaffold
-- ✅ Stub `api/subscription.ts` returning `{ userId, currentPrice }`
 - ✅ `seed.sql` with users table (25/29 USD plans) and empty cancellations table
-- ✅ `.env.example` with Supabase configuration template
+- ✅ Local Supabase configuration for development
 - ✅ Basic Supabase client setup in `src/lib/supabase.ts`
 
 ## Tech Stack (Preferred)
 
-- **Next.js 14** with App Router
+- **Next.js** with App Router
 - **React** with TypeScript
 - **Tailwind CSS** for styling
 - **Supabase** (Postgres + Row-Level Security)
@@ -38,23 +37,22 @@ This repository contains:
 
 ### 2. Deterministic A/B Testing (50/50 Split)
 - **On first entry**: Assign variant via cryptographically secure RNG
-- **Persist** variant to `cancellations.variant` field
+- **Persist** variant to `cancellations.downsell_variant` field
 - **Reuse** variant on repeat visits (never re-randomize)
-- **Never** rely on user_id hashing for assignment
 
-**Variant A**: No discount screen
+**Variant A**: No downsell screen
 **Variant B**: Show "$10 off" offer
 - Price $25 → $15, Price $29 → $19
-- **Accept** → Log action, redirect back to app
-- **Decline** → Continue to reason picker
+- **Accept** → Log action, take user back to profile page
+- **Decline** → Continue to reason selection in flow
 
 ### 3. Data Persistence
 - Mark subscription as `pending_cancel` in database
 - Create cancellation record with:
   - `user_id`
-  - `variant` (A or B)
+  - `downsell_variant` (A or B)
   - `reason` (from user selection)
-  - `accepted_discount` (boolean)
+  - `accepted_downsell` (boolean)
   - `created_at` (timestamp)
 
 ### 4. Security Requirements
@@ -64,7 +62,7 @@ This repository contains:
 - Secure handling of sensitive data
 
 ### 5. Reproducible Setup
-- `npm run db:reset` recreates schema and seed data
+- `npm run db:setup` creates schema and seed data (local development)
 - Clear documentation for environment setup
 
 ## Out of Scope
@@ -76,19 +74,26 @@ This repository contains:
 
 ## Getting Started
 
-1. **Clone this repository**
+1. **Clone this repository** `git clone [repo]`
 2. **Install dependencies**: `npm install`
-3. **Set up environment**: Copy `.env.example` to `.env.local` and configure
-4. **Set up database**: Run `npm run db:reset` and follow instructions
-5. **Start development**: `npm run dev`
+3. **Set up local database**: `npm run db:setup`
+4. **Start development**: `npm run dev`
 
 ## Database Schema
 
-The `seed.sql` file includes:
+The `seed.sql` file provides a **starting point** with:
 - `users` table with sample users
 - `subscriptions` table with $25 and $29 plans
-- `cancellations` table (empty, ready for your implementation)
+- `cancellations` table (minimal structure - **you'll need to expand this**)
 - Basic RLS policies (enhance as needed)
+
+### Important: Schema Design Required
+
+The current `cancellations` table is intentionally minimal. You'll need to:
+- **Analyze the cancellation flow requirements** from the Figma design
+- **Design appropriate table structure(s)** to capture all necessary data
+- **Consider data validation, constraints, and relationships**
+- **Ensure the schema supports the A/B testing requirements**
 
 ## Evaluation Criteria
 
@@ -101,7 +106,7 @@ The `seed.sql` file includes:
 ## Deliverables
 
 1. **Working implementation** in this repository
-2. **One-page README.md** (≤600 words) explaining:
+2. **NEW One-page README.md (replace this)** (≤600 words) explaining:
    - Architecture decisions
    - Security implementation
    - A/B testing approach
