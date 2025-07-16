@@ -24,3 +24,11 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Prevent layout shift when scrollbar appears */
+html {
+  /* Modern approach - reserves space for scrollbar only when needed */
+  scrollbar-gutter: stable;
+  /* Fallback for older browsers */
+  overflow-y: scroll;
+}
