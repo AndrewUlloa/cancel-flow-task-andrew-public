@@ -65,10 +65,10 @@ const CancellationReasonSelector: React.FC<CancellationReasonSelectorProps> = ({
     <div className="p-6">
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          We're sorry to see you go
+          We&apos;re sorry to see you go
         </h2>
         <p className="text-gray-600">
-          Help us improve by letting us know why you're canceling
+          Help us improve by letting us know why you&apos;re canceling
         </p>
       </div>
 

@@ -89,7 +89,7 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
         setIsProcessing(false);
         updateStep('completed');
       }, 1000);
-    } catch (err) {
+    } catch {
       setError('Failed to process downsell. Please try again.');
       setIsProcessing(false);
     }
@@ -116,7 +116,7 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
         setIsProcessing(false);
         updateStep('completed');
       }, 1000);
-    } catch (err) {
+    } catch {
       setError('Failed to cancel subscription. Please try again.');
       setIsProcessing(false);
     }

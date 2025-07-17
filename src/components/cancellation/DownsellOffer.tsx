@@ -73,7 +73,7 @@ const DownsellOffer: React.FC<DownsellOfferProps> = ({
       </div>
 
       <div className="bg-gray-50 rounded-lg p-4 mb-6">
-        <h3 className="font-medium text-gray-900 mb-2">What you'll still get:</h3>
+        <h3 className="font-medium text-gray-900 mb-2">What you&apos;ll still get:</h3>
         <ul className="space-y-2 text-sm text-gray-600">
           <li className="flex items-center">
             <svg className="w-4 h-4 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -110,7 +110,7 @@ const DownsellOffer: React.FC<DownsellOfferProps> = ({
           disabled={isProcessing}
           className="w-full text-base py-4"
         >
-          Yes, I'll take the {formatPrice(savings)} discount!
+          Yes, I&apos;ll take the {formatPrice(savings)} discount!
         </Button>
         <Button
           variant="ghost"
