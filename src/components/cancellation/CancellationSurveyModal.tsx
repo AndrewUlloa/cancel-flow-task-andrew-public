@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ interface CancellationSurveyModalProps {
 }
 
 const modalVariants = cva(
-  'fixed inset-0 z-50 flex items-center justify-center p-4 min-h-screen',
+  'fixed inset-0 z-50 flex items-center justify-center min-h-screen w-screen p-0 sm:p-4',
   {
     variants: {
       isOpen: {
@@ -54,6 +54,25 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesEmailedDirectly: null,
     companiesInterviewedWith: null
   });
+
+  // Disable body scroll when modal is open
+  useEffect(() => {
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+    }
+
+    // Cleanup on unmount or when modal closes
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+    };
+  }, [isOpen]);
 
   const isFormComplete = Object.values(answers).every(answer => answer !== null);
 
