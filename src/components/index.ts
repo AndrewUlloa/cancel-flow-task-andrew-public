@@ -10,6 +10,7 @@ export { default as SubscriptionManagement } from './profile/SubscriptionManagem
 
 // Cancellation Flow Components
 export { default as CancellationReasonSelector } from './cancellation/CancellationReasonSelector';
+export { default as CancellationSurveyModal } from './cancellation/CancellationSurveyModal';
 export { default as DownsellOffer } from './cancellation/DownsellOffer';
 export { default as CancellationConfirmation } from './cancellation/CancellationConfirmation';
 export { default as ProgressIndicator } from './cancellation/ProgressIndicator';

@@ -8,6 +8,7 @@ import ProfileCard from '@/components/profile/ProfileCard';
 import ContactSupport from '@/components/profile/ContactSupport';
 import SubscriptionManagement from '@/components/profile/SubscriptionManagement';
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
+import CancellationSurveyModal from '@/components/cancellation/CancellationSurveyModal';
 
 // Mock user data for UI display
 const mockUser = {
@@ -31,6 +32,7 @@ const mockSubscriptionData = {
 export default function ProfilePage() {
   const [loading] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -58,8 +60,22 @@ export default function ProfilePage() {
   };
 
   const handleCancelSubscription = () => {
-    console.log('Cancel subscription clicked - this will open the cancellation flow modal');
-    // TODO: This will open the cancellation modal when implemented
+    setIsCancellationModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsCancellationModalOpen(false);
+  };
+
+  const handleModalBack = () => {
+    // For step 1, back action closes the modal
+    setIsCancellationModalOpen(false);
+  };
+
+  const handleSurveyContinue = (answers: any) => {
+    console.log('Survey answers:', answers);
+    // TODO: This will proceed to step 2 of the cancellation flow
+    setIsCancellationModalOpen(false);
   };
 
   if (loading) {
@@ -92,6 +108,14 @@ export default function ProfilePage() {
           />
         </div>
       </div>
+
+      {/* Cancellation Survey Modal */}
+      <CancellationSurveyModal
+        isOpen={isCancellationModalOpen}
+        onClose={handleModalClose}
+        onBack={handleModalBack}
+        onContinue={handleSurveyContinue}
+      />
     </div>
   );
 }
