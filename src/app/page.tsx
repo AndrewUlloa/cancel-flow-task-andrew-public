@@ -60,13 +60,7 @@ export default function ProfilePage() {
   };
 
   const handleCancelSubscription = () => {
-    console.log('Cancel subscription button clicked - attempting to open modal');
-    try {
-      setIsCancellationModalOpen(true);
-      console.log('Modal state set to true');
-    } catch (error) {
-      console.error('Error opening cancellation modal:', error);
-    }
+    setIsCancellationModalOpen(true);
   };
 
   const handleModalClose = () => {
@@ -78,7 +72,12 @@ export default function ProfilePage() {
     setIsCancellationModalOpen(false);
   };
 
-  const handleSurveyContinue = (answers: any) => {
+  const handleSurveyContinue = (answers: {
+    foundJobWithMigrateMate: 'yes' | 'no' | null;
+    rolesAppliedThroughMigrateMate: '0' | '1-5' | '6-20' | '20+' | null;
+    companiesEmailedDirectly: '0' | '1-5' | '6-20' | '20+' | null;
+    companiesInterviewedWith: '0' | '1-2' | '3-5' | '5+' | null;
+  }) => {
     console.log('Survey answers:', answers);
     // TODO: This will proceed to step 2 of the cancellation flow
     setIsCancellationModalOpen(false);
@@ -114,13 +113,6 @@ export default function ProfilePage() {
           />
         </div>
       </div>
-
-      {/* Debug Information - Remove in production */}
-      {process.env.NODE_ENV === 'development' && (
-        <div style={{ position: 'fixed', top: '10px', left: '10px', background: 'yellow', padding: '5px', zIndex: 9999 }}>
-          Modal Open: {isCancellationModalOpen.toString()}
-        </div>
-      )}
 
       {/* Cancellation Survey Modal */}
       <CancellationSurveyModal
