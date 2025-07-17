@@ -28,21 +28,9 @@ export default function ProfilePage() {
   // New state for settings toggle
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
 
-  // Alternative programmatic solution for layout shift prevention
+  // Cleanup effect for potential future layout shift prevention
   useEffect(() => {
-    const handleScrollbarCompensation = () => {
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      if (showAdvancedSettings && scrollbarWidth > 0) {
-        document.body.style.paddingRight = `${scrollbarWidth}px`;
-      } else {
-        document.body.style.paddingRight = '';
-      }
-    };
-
-    // Only apply if CSS solution isn't working
-    // handleScrollbarCompensation();
-
-    // Cleanup
+    // Cleanup any padding right that might have been applied
     return () => {
       document.body.style.paddingRight = '';
     };
