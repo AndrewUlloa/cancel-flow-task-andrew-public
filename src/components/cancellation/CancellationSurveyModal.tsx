@@ -147,8 +147,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             className="flex flex-row max-[500px]:flex-col p-3 sm:p-5 gap-3 sm:gap-5">
             {/* Main Content */}
             <div
-              className="w-full space-y-3 sm:space-y-5"
-              style={{ flexBasis: 'clamp(300px,57%,540px)' }}>
+              className="w-full min-w-0 space-y-3 sm:space-y-5"
+              style={{ flexBasis: 'clamp(260px,55%,540px)' }}>
               {/* Mobile Back Button */}
               <button
                 onClick={onBack}
@@ -280,15 +280,15 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
             {/* Desktop Right Image */}
             <div
-              className="hidden md:block w-full h-full"
-              style={{ flexBasis: 'clamp(240px,40%,400px)' }}>
-              <div className="w-full h-[512px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
-                <Image 
+              className="hidden sm:block w-full h-full"
+              style={{ flexBasis: 'clamp(180px,45%,400px)' }}>
+              <div className="relative w-full h-[512px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
+                <Image
                   src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
                   alt="Empire State Building"
-                  width={400}
-                  height={512}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(min-width: 1000px) 45vw, (min-width: 640px) 100vw, 100vw"
+                  className="object-cover min-w-0"
                   priority
                   unoptimized
                 />
