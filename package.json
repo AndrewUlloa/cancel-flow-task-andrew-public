@@ -30,6 +30,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.3.5",
+    "eslint-plugin-regexp": "^2.9.0",
+    "eslint-plugin-tailwindcss": "^4.0.0-alpha.0",
     "supabase": "^2.31.4",
     "tailwindcss": "^4",
     "typescript": "^5"

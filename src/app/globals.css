@@ -5,8 +5,97 @@
   --foreground: #ffffff;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-dm-mono);
+}
+
+/* Tailwind font family utilities */
+@layer base {
+  .font-sans {
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  }
+  
+  .font-mono {
+    font-family: var(--font-dm-mono), ui-monospace, SFMono-Regular, "SF Mono", Monaco, Inconsolata, "Roboto Mono", "Courier New", monospace;
+  }
+}
+
+/* Custom design system utilities */
+@layer utilities {
+  /* Typography utilities */
+  .text-tight {
+    letter-spacing: -0.03em;
+  }
+  
+  .text-tighter {
+    letter-spacing: -0.05em;
+  }
+  
+  .text-22 {
+    font-size: 1.375rem; /* 22px */
+  }
+  
+  .leading-21 {
+    line-height: 21px;
+  }
+  
+  .leading-36 {
+    line-height: 36px;
+  }
+  
+  /* Custom colors */
+  .text-warm-gray-800 {
+    color: #41403d;
+  }
+  
+  .text-warm-gray-700 {
+    color: #62605c;
+  }
+  
+  .text-warm-gray-600 {
+    color: #b5b3af;
+  }
+  
+  .bg-warm-gray-100 {
+    background-color: #f6f6f6;
+  }
+  
+  .bg-warm-gray-200 {
+    background-color: #e6e6e6;
+  }
+  
+  .bg-warm-gray-600 {
+    background-color: #b5b3af;
+  }
+  
+  .border-warm-gray-100 {
+    border-color: #f6f6f6;
+  }
+  
+  .border-warm-gray-200 {
+    border-color: #e6e6e6;
+  }
+  
+  /* Brand colors */
+  .bg-brand-primary {
+    background-color: #8952fc;
+  }
+  
+  .bg-brand-primary-hover {
+    background-color: #7c3aed;
+  }
+  
+  .border-brand-primary {
+    border-color: #8952fc;
+  }
+  
+  .hover\:text-warm-gray-800:hover {
+    color: #41403d;
+  }
+  
+  .hover\:bg-brand-primary-hover:hover {
+    background-color: #7c3aed;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,7 +108,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 /* Only apply centering margin on larger screens where scrollbars are more common */

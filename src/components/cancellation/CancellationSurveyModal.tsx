@@ -31,7 +31,7 @@ const modalVariants = cva(
 );
 
 const optionButtonVariants = cva(
-  'flex-1 px-6 py-3 text-sm font-normal text-center border rounded transition-all duration-200',
+  'flex-1 px-6 py-3 text-[14px] font-normal text-center border transition-all duration-200 leading-[100%] tracking-[-0.02em]',
   {
     variants: {
       selected: {
@@ -61,7 +61,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     key: K,
     value: SurveyAnswers[K]
   ) => {
-    setAnswers(prev => ({ ...prev, [key]: value }));
+    setAnswers(prev => ({
+      ...prev,
+      [key]: prev[key] === value ? null : value
+    }));
   };
 
   const handleContinue = () => {
@@ -140,9 +143,12 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           </div>
 
           {/* Content */}
-          <div className="flex flex-col sm:flex-row p-3 sm:p-5 gap-3 sm:gap-5">
+          <div
+            className="flex flex-row max-[500px]:flex-col p-3 sm:p-5 gap-3 sm:gap-5">
             {/* Main Content */}
-            <div className="flex-1 space-y-3 sm:space-y-5">
+            <div
+              className="w-full space-y-3 sm:space-y-5"
+              style={{ flexBasis: 'clamp(300px,57%,540px)' }}>
               {/* Mobile Back Button */}
               <button
                 onClick={onBack}
@@ -156,7 +162,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
               {/* Header */}
               <div>
-                <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-1.1px] sm:tracking-[-1.08px]">
+                <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
                   Congrats on the new role! 🎉
                 </h1>
               </div>
@@ -168,7 +174,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               <div className="space-y-6 sm:space-y-9">
                 {/* Question 1 */}
                 <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.8px]">
+                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
                     Did you find this job with MigrateMate?*
                   </h3>
                   <div className="flex gap-2 h-[30px]">
@@ -176,7 +182,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                       onClick={() => handleAnswer('foundJobWithMigrateMate', 'yes')}
                       className={cn(optionButtonVariants({ 
                         selected: answers.foundJobWithMigrateMate === 'yes' 
-                      }))}
+                      }), 'rounded-[4px] h-[30px] px-6')}
                     >
                       Yes
                     </button>
@@ -184,7 +190,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                       onClick={() => handleAnswer('foundJobWithMigrateMate', 'no')}
                       className={cn(optionButtonVariants({ 
                         selected: answers.foundJobWithMigrateMate === 'no' 
-                      }))}
+                      }), 'rounded-[4px] h-[30px] px-6')}
                     >
                       No
                     </button>
@@ -193,7 +199,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
                 {/* Question 2 */}
                 <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.8px]">
+                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
                     How many roles did you <span className="underline">apply</span> for through Migrate Mate?*
                   </h3>
                   <div className="flex gap-2 h-[30px]">
@@ -203,7 +209,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                         onClick={() => handleAnswer('rolesAppliedThroughMigrateMate', option as '0' | '1-5' | '6-20' | '20+')}
                         className={cn(optionButtonVariants({ 
                           selected: answers.rolesAppliedThroughMigrateMate === option 
-                        }))}
+                        }), 'rounded-[4px] h-[30px] px-6')}
                       >
                         {option}
                       </button>
@@ -213,7 +219,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
                 {/* Question 3 */}
                 <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.8px]">
+                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
                     How many companies did you <span className="underline">email</span> directly?*
                   </h3>
                   <div className="flex gap-2 h-[30px]">
@@ -223,7 +229,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                         onClick={() => handleAnswer('companiesEmailedDirectly', option as '0' | '1-5' | '6-20' | '20+')}
                         className={cn(optionButtonVariants({ 
                           selected: answers.companiesEmailedDirectly === option 
-                        }))}
+                        }), 'rounded-[4px] h-[30px] px-6')}
                       >
                         {option}
                       </button>
@@ -233,7 +239,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
                 {/* Question 4 */}
                 <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.8px]">
+                  <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
                     How many different companies did you <span className="underline">interview</span> with?*
                   </h3>
                   <div className="flex gap-2 h-[30px]">
@@ -243,7 +249,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                         onClick={() => handleAnswer('companiesInterviewedWith', option as '0' | '1-2' | '3-5' | '5+')}
                         className={cn(optionButtonVariants({ 
                           selected: answers.companiesInterviewedWith === option 
-                        }))}
+                        }), 'rounded-[4px] h-[30px] px-6')}
                       >
                         {option}
                       </button>
@@ -261,7 +267,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   onClick={handleContinue}
                   disabled={!isFormComplete}
                   className={cn(
-                    "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.32px]",
+                    "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]",
                     isFormComplete
                       ? "bg-[#8952fc] text-white hover:bg-[#7c3aed]"
                       : "bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed"
@@ -273,15 +279,18 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             </div>
 
             {/* Desktop Right Image */}
-            <div className="hidden sm:block w-[400px] h-full">
-              <div className="w-full h-[400px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
+            <div
+              className="hidden md:block w-full h-full"
+              style={{ flexBasis: 'clamp(240px,40%,400px)' }}>
+              <div className="w-full h-[512px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
                 <Image 
                   src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
                   alt="Empire State Building"
                   width={400}
-                  height={400}
+                  height={512}
                   className="w-full h-full object-cover"
                   priority
+                  unoptimized
                 />
               </div>
             </div>
@@ -295,7 +304,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   onClick={handleContinue}
                   disabled={!isFormComplete}
                   className={cn(
-                    "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.32px]",
+                    "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]",
                     isFormComplete
                       ? "bg-[#8952fc] text-white hover:bg-[#7c3aed]"
                       : "bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed"
