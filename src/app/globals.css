@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #ffffff;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -11,8 +11,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #000000;
+    --foreground: #F9FAFB;
   }
 }
 
@@ -22,10 +22,26 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Only apply centering margin on larger screens where scrollbars are more common */
+@media (min-width: 768px) {
+  body {
+    /* Add left margin to optically center content when scrollbar appears */
+    margin-left: calc(100vw - 100%);
+  }
+}
+
 /* Prevent layout shift when scrollbar appears */
 html {
   /* Fallback for Safari and older browsers */
   overflow-y: scroll;
+  /* Match body background so margin area isn't black */
+  background: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    background: #F9FAFB;
+  }
 }
 
 /* Modern approach - only apply if supported (not Safari) */
@@ -33,5 +49,25 @@ html {
   html {
     overflow-y: auto;
     scrollbar-gutter: stable;
+  }
+}
+
+/* Mobile-specific optimizations for layout stability */
+@media (max-width: 359px) {
+  /* Reduce padding on very narrow screens to prevent overflow */
+  .px-6 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  /* Ensure buttons have enough space and don't wrap */
+  .header-buttons {
+    gap: 0.5rem;
+  }
+  
+  /* Prevent text wrapping in critical UI elements */
+  button {
+    min-height: 2.75rem; /* Maintain touch target size */
+    font-size: 0.875rem; /* Slightly smaller text on very narrow screens */
   }
 }
