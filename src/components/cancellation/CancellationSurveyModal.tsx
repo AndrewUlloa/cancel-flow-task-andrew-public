@@ -47,6 +47,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   onBack,
   onContinue
 }) => {
+  // Debug logging
+  React.useEffect(() => {
+    console.log('CancellationSurveyModal isOpen changed:', isOpen);
+  }, [isOpen]);
   const [answers, setAnswers] = useState<SurveyAnswers>({
     foundJobWithMigrateMate: null,
     rolesAppliedThroughMigrateMate: null,
@@ -71,18 +75,28 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
   const cityImageUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='skyGradient' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%234f46e5;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237c3aed;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23skyGradient)' rx='12'/%3E%3C/svg%3E";
 
+  // Fallback styles if CVA fails
+  const fallbackModalStyle = isOpen 
+    ? { position: 'fixed' as const, inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', minHeight: '100vh', pointerEvents: 'auto' as const }
+    : { position: 'fixed' as const, inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', minHeight: '100vh', pointerEvents: 'none' as const };
+
   return (
     <>
       {/* Backdrop */}
       <div 
         className={cn(modalVariants({ isOpen }))}
+        style={fallbackModalStyle}
         onClick={onClose}
       >
         <div
           className={cn(
-            'absolute inset-0 bg-black/50 transition-[opacity,backdrop-filter] ease-out duration-300',
-            isOpen ? 'opacity-100 backdrop-blur-[12px]' : 'opacity-0 backdrop-blur-0'
+            'absolute inset-0 bg-black/50 transition-opacity ease-out duration-300',
+            isOpen ? 'opacity-100' : 'opacity-0'
           )}
+          style={{
+            backdropFilter: isOpen ? 'blur(12px)' : 'blur(0px)',
+            WebkitBackdropFilter: isOpen ? 'blur(12px)' : 'blur(0px)'
+          }}
         />
         
         {/* Modal Content */}
@@ -275,9 +289,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             <div className="hidden sm:block w-[400px] h-full">
               <div className="w-full h-[400px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
                 <img 
-                  src="/empire-state-compressed.jpg"
+                  src={cityImageUrl}
                   alt="Empire State Building"
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Fallback to data URI if image fails to load
+                    e.currentTarget.src = cityImageUrl;
+                  }}
                 />
               </div>
             </div>

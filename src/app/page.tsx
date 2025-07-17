@@ -60,7 +60,13 @@ export default function ProfilePage() {
   };
 
   const handleCancelSubscription = () => {
-    setIsCancellationModalOpen(true);
+    console.log('Cancel subscription button clicked - attempting to open modal');
+    try {
+      setIsCancellationModalOpen(true);
+      console.log('Modal state set to true');
+    } catch (error) {
+      console.error('Error opening cancellation modal:', error);
+    }
   };
 
   const handleModalClose = () => {
@@ -108,6 +114,13 @@ export default function ProfilePage() {
           />
         </div>
       </div>
+
+      {/* Debug Information - Remove in production */}
+      {process.env.NODE_ENV === 'development' && (
+        <div style={{ position: 'fixed', top: '10px', left: '10px', background: 'yellow', padding: '5px', zIndex: 9999 }}>
+          Modal Open: {isCancellationModalOpen.toString()}
+        </div>
+      )}
 
       {/* Cancellation Survey Modal */}
       <CancellationSurveyModal
