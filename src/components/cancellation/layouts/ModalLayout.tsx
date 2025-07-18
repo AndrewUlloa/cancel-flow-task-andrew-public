@@ -83,12 +83,12 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
                     onClick={onBack}
-                    className='absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors'
+                    className='absolute left-5 flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors'
                   >
                     <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                       <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 19l-7-7 7-7' />
                     </svg>
-                    <span className='text-[16px] font-semibold'>Back</span>
+                    <span className='text-[16px] font-semibold hidden sm:inline'>Back</span>
                   </motion.button>
                 )}
               </AnimatePresence>

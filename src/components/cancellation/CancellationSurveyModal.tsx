@@ -132,13 +132,11 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   answers={answers}
                   onAnswer={handleAnswer}
                   onNext={() => changeView('feedback')}
-                  onBack={() => changeView('initial')}
                 />
               )}
               {view === 'feedback' && (
                 <FeedbackStep
                   onContinue={() => onContinue(answers)}
-                  onBack={() => changeView('survey')}
                 />
               )}
             </motion.div>

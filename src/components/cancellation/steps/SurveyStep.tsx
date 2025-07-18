@@ -10,7 +10,6 @@ interface SurveyStepProps {
   answers: SurveyAnswers;
   onAnswer: (key: keyof SurveyAnswers, value: SurveyOption) => void;
   onNext: () => void;
-  onBack: () => void;
 }
 
 const optionButtonVariants = cva(
@@ -25,7 +24,7 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext, onBack }) => {
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext }) => {
   const isFormComplete = Object.values(answers).every(answer => answer !== null);
 
   return (
@@ -35,17 +34,6 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext, onBa
         className="w-full min-w-0 space-y-3 sm:space-y-5"
         
       >
-        {/* Mobile Back Button */}
-        <button
-          onClick={onBack}
-          className="flex sm:hidden items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors mb-3"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          <span className="text-[12px] font-semibold">Back</span>
-        </button>
-
         {/* Header */}
         <div>
           <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">

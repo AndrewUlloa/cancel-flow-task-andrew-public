@@ -4,26 +4,15 @@ import Button from '@/components/ui/Button';
 
 interface FeedbackStepProps {
   onContinue: () => void;
-  onBack: () => void;
 }
 
-const FeedbackStep: React.FC<FeedbackStepProps> = ({ onContinue, onBack }) => {
+const FeedbackStep: React.FC<FeedbackStepProps> = ({ onContinue }) => {
   const [feedback, setFeedback] = useState('');
 
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Form Section */}
       <div className="flex-1 space-y-5 min-w-0" >
-        <button
-          onClick={onBack}
-          className="flex sm:hidden items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors mb-3"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          <span className="text-[12px] font-semibold">Back</span>
-        </button>
-
         <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] tracking-[-0.03em] leading-[36px]">
           What’s one thing you wish we could’ve helped you with?
         </h1>
