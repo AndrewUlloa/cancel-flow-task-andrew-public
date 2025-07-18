@@ -1,7 +1,6 @@
 import React from 'react';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
-import Button from '@/components/ui/Button';
 import { SurveyAnswers } from '../CancellationSurveyModal';
 
 type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' | '5+';
@@ -9,7 +8,6 @@ type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' 
 interface SurveyStepProps {
   answers: SurveyAnswers;
   onAnswer: (key: keyof SurveyAnswers, value: SurveyOption) => void;
-  onNext: () => void;
 }
 
 const optionButtonVariants = cva(
@@ -24,9 +22,7 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext }) => {
-  const isFormComplete = Object.values(answers).every(answer => answer !== null);
-
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer }) => {
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
@@ -134,46 +130,10 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext }) =>
 
         {/* Desktop Divider */}
         <div className="hidden sm:block w-full h-px bg-[#e6e6e6]" />
-
-        {/* Desktop Continue Button */}
-        <div className="hidden sm:block w-full">
-          <Button
-            onClick={onNext}
-            disabled={!isFormComplete}
-            className={cn(
-              "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]",
-              isFormComplete
-                ? "bg-[#8952fc] text-white hover:bg-[#7c3aed]"
-                : "bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed"
-            )}
-          >
-            Continue
-          </Button>
-        </div>
       </div>
 
       {/* Desktop Right Image */}
       
-
-      {/* Mobile Continue Button */}
-      <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full">
-        <div className="flex flex-col items-center justify-end w-full">
-          <div className="flex flex-col gap-2 items-center justify-end pb-0 pt-3 px-3 w-full">
-            <Button
-              onClick={onNext}
-              disabled={!isFormComplete}
-              className={cn(
-                'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-                isFormComplete
-                  ? 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
-                  : 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
-              )}
-            >
-              Continue
-            </Button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

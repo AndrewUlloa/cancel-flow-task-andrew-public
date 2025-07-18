@@ -47,8 +47,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   view,
   isInitialRender,
 }) => {
-  const isInitial = view === 'initial' && isInitialRender;
-  const duration = isInitial ? 0.3 : 0.4;
+  const duration = 0.2;
 
   return (
     <AnimatePresence>
@@ -60,7 +59,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             initial='hidden'
             animate='visible'
             exit='hidden'
-            transition={{ duration: 0.4, ease: 'easeOut' }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
           />
 
           <motion.div
@@ -74,7 +73,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             initial='hidden'
             animate='visible'
             exit='exit'
-            transition={{ duration: 0.4, ease: 'easeOut' }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}

@@ -5,6 +5,8 @@ import InitialStep from './steps/InitialStep';
 import SurveyStep from './steps/SurveyStep';
 import FeedbackStep from './steps/FeedbackStep';
 import SharedImage from './SharedImage';
+import Button from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -21,24 +23,21 @@ interface CancellationSurveyModalProps {
 }
 
 const stepVariants = {
-  hidden: (custom: { direction: number; view: string; isInitialRender: boolean }) => {
-    if (custom.view === 'initial' && custom.isInitialRender) {
-      return { opacity: 0, y: 50 };
-    }
-    return {
-      opacity: 0,
-      x: custom.direction > 0 ? 50 : -50,
-    };
-  },
-  visible: {
-    opacity: 1,
-    x: 0,
-    y: 0,
-  },
-  exit: (custom: { direction: number; }) => ({
+  hidden: (custom: any) => ({
+    // Start slightly smaller (except on the very first render of the modal)
     opacity: 0,
-    x: custom.direction > 0 ? -50 : 50,
+    scale: custom.isInitialRender ? 1 : 0.95,
   }),
+  visible: {
+    // Fully visible at normal size
+    opacity: 1,
+    scale: 1,
+  },
+  exit: {
+    // Fade out while growing slightly to add depth
+    opacity: 0,
+    scale: 1.05,
+  },
 };
 
 const stepOrder = {
@@ -68,6 +67,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [view, setView] = useState<'initial' | 'survey' | 'feedback'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
+  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
@@ -98,6 +98,18 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       ...prev,
       [key]: prev[key] === value ? null : value
     }));
+  };
+
+  const isSurveyComplete = Object.values(answers).every(answer => answer !== null);
+  const isFeedbackComplete = feedback.length >= 25;
+  const continueDisabled = (view === 'survey' && !isSurveyComplete) || (view === 'feedback' && !isFeedbackComplete);
+
+  const handleContinue = () => {
+    if (view === 'survey') {
+      changeView('feedback');
+    } else if (view === 'feedback') {
+      onContinue(answers);
+    }
   };
 
   const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : null;
@@ -136,7 +148,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               exit="exit"
               transition={{
                 type: 'tween',
-                duration: isInitialRender && view === 'initial' ? 0.3 : 0.4,
+                duration: 0.2,
                 ease: 'easeOut',
               }}
             >
@@ -147,12 +159,12 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 <SurveyStep
                   answers={answers}
                   onAnswer={handleAnswer}
-                  onNext={() => changeView('feedback')}
                 />
               )}
               {view === 'feedback' && (
                 <FeedbackStep
-                  onContinue={() => onContinue(answers)}
+                  feedback={feedback}
+                  setFeedback={setFeedback}
                 />
               )}
             </motion.div>
@@ -160,6 +172,45 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
         </div>
         <SharedImage heightClass={imageHeights[view]} />
       </div>
+
+      {/* Shared Continue Button - appears for survey & feedback views */}
+      {view !== 'initial' && (
+        <>
+          {/* Desktop */}
+          <div className="hidden sm:block w-full mt-4">
+            <Button
+              onClick={handleContinue}
+              disabled={continueDisabled}
+              className={cn(
+                'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                continueDisabled
+                  ? 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
+                  : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+              )}
+            >
+              Continue
+            </Button>
+          </div>
+
+          {/* Mobile (sticks to bottom) */}
+          <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full mt-3">
+            <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
+              <Button
+                onClick={handleContinue}
+                disabled={continueDisabled}
+                className={cn(
+                  'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                  continueDisabled
+                    ? 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
+                    : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+                )}
+              >
+                Continue
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
     </ModalLayout>
   );
 };

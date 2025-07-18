@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
-import Button from '@/components/ui/Button';
 
 interface FeedbackStepProps {
-  onContinue: () => void;
+  feedback: string;
+  setFeedback: (value: string) => void;
 }
 
-const FeedbackStep: React.FC<FeedbackStepProps> = ({ onContinue }) => {
-  const [feedback, setFeedback] = useState('');
+const FeedbackStep: React.FC<FeedbackStepProps> = ({ feedback, setFeedback }) => {
 
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
@@ -50,39 +49,6 @@ const FeedbackStep: React.FC<FeedbackStepProps> = ({ onContinue }) => {
           Min 25 characters ({feedback.length}/25)
         </div>
 
-        {/* Desktop continue */}
-        <div className="hidden sm:block w-full">
-          <Button
-            onClick={onContinue}
-            disabled={feedback.length < 25}
-            className={cn(
-              'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-              feedback.length >= 25
-                ? 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
-                : 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
-            )}
-          >
-            Continue
-          </Button>
-        </div>
-      </div>
-
-      {/* Mobile bottom CTA */}
-      <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full mt-3">
-        <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
-          <Button
-            onClick={onContinue}
-            disabled={feedback.length < 25}
-            className={cn(
-              'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-              feedback.length >= 25
-                ? 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
-                : 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
-            )}
-          >
-            Continue
-          </Button>
-        </div>
       </div>
 
       {/* Right Image */}
