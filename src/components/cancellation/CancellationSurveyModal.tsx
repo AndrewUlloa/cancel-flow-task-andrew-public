@@ -55,6 +55,16 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesInterviewedWith: null
   });
 
+  const resetFlow = () => {
+    setView('initial');
+    setAnswers({
+      foundJobWithMigrateMate: null,
+      rolesAppliedThroughMigrateMate: null,
+      companiesEmailedDirectly: null,
+      companiesInterviewedWith: null
+    });
+  };
+
   // Disable body scroll when modal is open
   useEffect(() => {
     const originalBodyOverflow = document.body.style.overflow;
@@ -65,6 +75,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     } else {
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
+      // Reset flow when modal closes
+      resetFlow();
     }
 
     // Cleanup on unmount or when modal closes
@@ -92,6 +104,21 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }
   };
 
+  // Controls which part of the flow is shown
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback'>('initial');
+
+  // Feedback text state for step 2
+  const [feedback, setFeedback] = useState<string>('');
+
+  // Progress mapping: survey questions are Step 1
+  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : null;
+
+  const handleContinueFromSurvey = () => {
+    if (isFormComplete) {
+      // for now proceed to feedback step (step 2)
+      setView('feedback');
+    }
+  };
 
 
   return (
@@ -99,7 +126,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       {/* Backdrop */}
       <div 
         className={cn(modalVariants({ isOpen }))}
-        onClick={onClose}
+        onClick={() => {
+          resetFlow();
+          onClose();
+        }}
       >
         <div
           className={cn(
@@ -122,31 +152,35 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           {/* Header */}
           <div className="relative flex items-center justify-center px-0 py-[18px] h-[60px] border-b border-[#e6e6e6]">
             {/* Desktop Back Button */}
-            <button
-              onClick={onBack}
-              className="absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              <span className="text-[16px] font-semibold">Back</span>
-            </button>
+            {view !== 'initial' && (
+              <button
+                onClick={() => setView('initial')}
+                className="absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span className="text-[16px] font-semibold">Back</span>
+              </button>
+            )}
 
             {/* Title and Progress */}
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 px-4 sm:px-0">
               <h2 className="text-[14px] sm:text-[16px] font-semibold text-[#41403d]">
                 Subscription Cancellation
               </h2>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1">
-                  <div className="w-6 h-2 bg-[#b5b3af] rounded-[50px]" />
-                  <div className="w-6 h-2 bg-[#e6e6e6] rounded-[50px]" />
-                  <div className="w-6 h-2 bg-[#e6e6e6] rounded-[50px]" />
+              {stepNumber !== null && (
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1">
+                    <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 1 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                    <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 2 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                    <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 3 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                  </div>
+                  <span className="text-[12px] sm:text-[14px] text-[#62605c] tracking-[-0.28px]">
+                    {`Step ${stepNumber} of 3`}
+                  </span>
                 </div>
-                <span className="text-[12px] sm:text-[14px] text-[#62605c] tracking-[-0.28px]">
-                  Step 1 of 3
-                </span>
-              </div>
+              )}
             </div>
 
             {/* Close Button */}
@@ -162,15 +196,116 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           </div>
 
           {/* Content */}
+          {/* Intro (view === 'initial') */}
+          {view === 'initial' && (
+            <>
+            <div className="flex flex-row max-[500px]:flex-col p-3 sm:p-5 gap-3 sm:gap-5">
+              {/* Mobile Hero Image */}
+              <div className="w-full sm:hidden">
+                <div className="relative w-full h-[122px] rounded-lg overflow-hidden">
+                  <Image
+                    src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+                    alt="Empire State Building"
+                    fill
+                    sizes="100vw"
+                    className="object-cover"
+                    priority
+                    unoptimized
+                  />
+                  <div className="absolute inset-0 rounded-lg border-t-2 border-white/30 shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)]" />
+                  <div className="absolute inset-0 shadow-[0px_-6px_4px_0px_inset_rgba(0,0,0,0.5)] rounded-lg" />
+                </div>
+              </div>
+
+              {/* Text Section */}
+              <div
+                className="w-full min-w-0 space-y-5"
+                style={{ flexBasis: 'clamp(260px,55%,540px)' }}
+              >
+
+                <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
+                  Hey mate,<br className="hidden sm:block" />Quick one before you go.
+                </h1>
+                <h2 className="text-[22px] sm:text-[36px] italic font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
+                  Have you found a job yet?
+                </h2>
+                <p className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.8px]">
+                  Whatever your answer, we just want to help you take the next step. With visa support, or by hearing how we can do better.
+                </p>
+                {/* CTAs for desktop/tablet */}
+                <div className="hidden sm:flex flex-col gap-2 w-full">
+                  <Button
+                    variant="secondary"
+                    className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
+                    onClick={() => setView('survey')}
+                  >
+                    Yes, I’ve found a job
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
+                    onClick={() => setView('survey')}
+                  >
+                    Not yet – I’m still looking
+                  </Button>
+                </div>
+              </div>
+
+              {/* Desktop Right Image */}
+              <div
+                className="hidden sm:block w-full h-full"
+                style={{ flexBasis: 'clamp(180px,45%,400px)' }}
+              >
+                <div className="relative w-full h-[512px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
+                  <Image
+                    src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+                    alt="Empire State Building"
+                    fill
+                    sizes="(min-width: 1000px) 45vw, (min-width: 640px) 100vw, 100vw"
+                    className="object-cover min-w-0"
+                    priority
+                    unoptimized
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile bottom CTA container */}
+            <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full">
+              <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
+                <Button
+                  variant="secondary"
+                  className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
+                  onClick={() => setView('survey')}
+                >
+                  Yes, I’ve found a job
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
+                  onClick={() => setView('survey')}
+                >
+                  Not yet – I’m still looking
+                </Button>
+              </div>
+            </div>
+            </>
+          )}
+
+          {/* (Former congrats view removed) */}
+
+          {/* Survey (view === 'survey') – existing content */}
+          {view === 'survey' && (
           <div
-            className="flex flex-row max-[500px]:flex-col p-3 sm:p-5 gap-3 sm:gap-5">
+            className="flex flex-row max-[500px]:flex-col p-3 sm:p-5 gap-3 sm:gap-5"
+          >
             {/* Main Content */}
             <div
               className="w-full min-w-0 space-y-3 sm:space-y-5"
               style={{ flexBasis: 'clamp(260px,55%,540px)' }}>
               {/* Mobile Back Button */}
               <button
-                onClick={onBack}
+                onClick={() => setView('initial')}
                 className="flex sm:hidden items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors mb-3"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -283,7 +418,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               {/* Desktop Continue Button */}
               <div className="hidden sm:block w-full">
                 <Button
-                  onClick={handleContinue}
+                  onClick={handleContinueFromSurvey}
                   disabled={!isFormComplete}
                   className={cn(
                     "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]",
@@ -314,26 +449,113 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               </div>
             </div>
           </div>
+          )}
 
-          {/* Mobile Continue Button */}
-          <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full">
-            <div className="flex flex-col items-center justify-end w-full">
-              <div className="flex flex-col gap-2 items-center justify-end pb-0 pt-3 px-3 w-full">
+          {/* Mobile Continue Button – only when on survey view */}
+          {view === 'survey' && (
+            <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full">
+              <div className="flex flex-col items-center justify-end w-full">
+                <div className="flex flex-col gap-2 items-center justify-end pb-0 pt-3 px-3 w-full">
+                  <Button
+                    onClick={handleContinueFromSurvey}
+                    disabled={!isFormComplete}
+                    className={cn(
+                      'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                      isFormComplete
+                        ? 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+                        : 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
+                    )}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Feedback (view === 'feedback') */}
+          {view === 'feedback' && (
+            <div className="flex flex-row p-5 gap-5">
+              {/* Form Section */}
+              <div className="flex-1 space-y-5 min-w-0" style={{ flexBasis: 'clamp(260px,55%,540px)' }}>
+                <button
+                  onClick={() => setView('survey')}
+                  className="flex sm:hidden items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors mb-3"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span className="text-[12px] font-semibold">Back</span>
+                </button>
+
+                <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] tracking-[-0.03em] leading-[36px]">
+                  What’s one thing you wish we could’ve helped you with?
+                </h1>
+                <p className="text-[14px] text-[#41403d] max-w-[395px] tracking-[-0.8px]">
+                  We’re always looking to improve, your thoughts can help Migrate Mate more useful for others.*
+                </p>
+
+                <div className="relative w-full">
+                  <textarea
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    rows={6}
+                    id="feedback-textarea"
+                    className="peer w-full h-[150px] border border-[#62605c] rounded-lg px-3 pt-3 pb-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#8952fc] text-warm-gray-800 placeholder-transparent placeholder-warm-gray-700 transition-all duration-300 ease-out peer-focus:pt-6 peer-not-placeholder-shown:pt-6"
+                    maxLength={500}
+                    placeholder=" "
+                  />
+                  {/* Floating Label */}
+                  <label
+                    htmlFor="feedback-textarea"
+                    className="absolute left-3 top-3 text-[16px] text-warm-gray-700 pointer-events-none transition-all duration-300 ease-out bg-white px-1 z-10
+                      peer-placeholder-shown:top-3 peer-placeholder-shown:text-[16px] peer-placeholder-shown:bg-transparent
+                      peer-focus:-top-2.5 peer-focus:text-[12px] peer-focus:bg-white peer-focus:px-1
+                      peer-not-placeholder-shown:-top-2.5 peer-not-placeholder-shown:text-[12px] peer-not-placeholder-shown:bg-white peer-not-placeholder-shown:px-1"
+                  >
+                    Share your thoughts*
+                  </label>
+
+                </div>
+
+                {/* Character counter below textarea */}
+                <div className={cn(
+                  'mt-1 text-right text-[12px] select-none',
+                  feedback.length < 25 ? 'text-warm-gray-700' : 'text-brand-primary'
+                )}>
+                  Min 25 characters ({feedback.length}/25)
+                </div>
+
                 <Button
-                  onClick={handleContinue}
-                  disabled={!isFormComplete}
+                  onClick={() => onContinue(answers)}
+                  disabled={feedback.length < 25}
                   className={cn(
-                    "w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]",
-                    isFormComplete
-                      ? "bg-[#8952fc] text-white hover:bg-[#7c3aed]"
-                      : "bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed"
+                    'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                    feedback.length >= 25
+                      ? 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+                      : 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
                   )}
                 >
                   Continue
                 </Button>
               </div>
+
+              {/* Right Image */}
+              <div className="hidden sm:block w-full h-full" style={{ flexBasis: 'clamp(180px,45%,400px)' }}>
+                <div className="relative w-full h-[417px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
+                  <Image
+                    src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+                    alt="Empire State Building"
+                    fill
+                    sizes="(min-width: 1000px) 45vw, (min-width: 640px) 100vw, 100vw"
+                    className="object-cover min-w-0"
+                    priority
+                    unoptimized
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </>
