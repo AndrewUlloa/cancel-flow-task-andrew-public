@@ -121,6 +121,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       title={title}
       stepNumber={stepNumber}
       view={view}
+      isInitialRender={isInitialRender}
     >
       <div className='flex flex-row gap-5'>
         <div className='flex-1'>
@@ -133,7 +134,11 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               initial="hidden"
               animate="visible"
               exit="exit"
-              transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
+              transition={{
+                type: 'tween',
+                duration: isInitialRender && view === 'initial' ? 0.3 : 0.4,
+                ease: 'easeOut',
+              }}
             >
               {view === 'initial' && (
                 <InitialStep onNext={() => changeView('survey')} />

@@ -11,6 +11,7 @@ interface ModalLayoutProps {
   stepNumber: number | null;
   children: ReactNode;
   view: 'initial' | 'survey' | 'feedback';
+  isInitialRender?: boolean;
 }
 
 const modalVariants = cva(
@@ -44,7 +45,11 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   stepNumber,
   children,
   view,
+  isInitialRender,
 }) => {
+  const isInitial = view === 'initial' && isInitialRender;
+  const duration = isInitial ? 0.3 : 0.4;
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -55,7 +60,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             initial='hidden'
             animate='visible'
             exit='hidden'
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
           />
 
           <motion.div
@@ -69,7 +74,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             initial='hidden'
             animate='visible'
             exit='exit'
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -81,7 +86,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    transition={{ duration, ease: 'easeOut' }}
                     onClick={onBack}
                     className='absolute left-5 flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors'
                   >
@@ -96,7 +101,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
               {/* Mobile Header */}
               <motion.div
                 layout
-                transition={{ duration: 0.3, ease: 'easeOut' }}
+                transition={{ duration, ease: 'easeOut' }}
                 className='flex flex-col items-center sm:hidden'
               >
                 <motion.h2 layout="position" className='text-[14px] font-semibold text-[#41403d]'>
@@ -108,7 +113,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      transition={{ duration, ease: 'easeOut' }}
                       className='flex items-center gap-3 pt-1'
                     >
                       <div className='flex items-center gap-1'>
@@ -134,7 +139,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 20 }}
-                        transition={{ duration: 0.3, ease: 'easeOut', delay: 0.1 }}
+                        transition={{ duration, ease: 'easeOut', delay: 0.1 }}
                         className='flex items-center gap-3'
                       >
                         <div className='flex items-center gap-1'>
