@@ -45,7 +45,7 @@ const optionButtonVariants = cva(
 const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
   onClose,
-  onBack,
+  onBack: _onBack,
   onContinue
 }) => {
   const [answers, setAnswers] = useState<SurveyAnswers>({
@@ -96,12 +96,6 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       ...prev,
       [key]: prev[key] === value ? null : value
     }));
-  };
-
-  const handleContinue = () => {
-    if (isFormComplete) {
-      onContinue(answers);
-    }
   };
 
   // Controls which part of the flow is shown
