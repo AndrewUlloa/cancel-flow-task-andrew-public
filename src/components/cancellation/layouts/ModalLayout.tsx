@@ -74,17 +74,24 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
           >
             {/* Header */}
             <div className='relative flex items-center justify-center px-0 py-[18px] h-[60px] border-b border-[#e6e6e6]'>
-              {view !== 'initial' && onBack && (
-                <button
-                  onClick={onBack}
-                  className='absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors'
-                >
-                  <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 19l-7-7 7-7' />
-                  </svg>
-                  <span className='text-[16px] font-semibold'>Back</span>
-                </button>
-              )}
+              <AnimatePresence>
+                {view !== 'initial' && onBack && (
+                  <motion.button
+                    layout
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    onClick={onBack}
+                    className='absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors'
+                  >
+                    <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                      <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 19l-7-7 7-7' />
+                    </svg>
+                    <span className='text-[16px] font-semibold'>Back</span>
+                  </motion.button>
+                )}
+              </AnimatePresence>
 
               <div className='flex flex-col sm:flex-row items-center gap-2 sm:gap-6 px-4 sm:px-0'>
                 <h2 className='text-[14px] sm:text-[16px] font-semibold text-[#41403d]'>
