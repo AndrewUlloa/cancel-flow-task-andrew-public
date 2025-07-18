@@ -23,7 +23,7 @@ interface CancellationSurveyModalProps {
 }
 
 const stepVariants = {
-  hidden: (custom: any) => ({
+  hidden: (custom: { isInitialRender: boolean }) => ({
     // Start slightly smaller (except on the very first render of the modal)
     opacity: 0,
     scale: custom.isInitialRender ? 1 : 0.95,
@@ -133,7 +133,6 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       title={title}
       stepNumber={stepNumber}
       view={view}
-      isInitialRender={isInitialRender}
     >
       <div className='flex flex-row gap-5'>
         <div className='flex-1'>

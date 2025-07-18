@@ -11,7 +11,6 @@ interface ModalLayoutProps {
   stepNumber: number | null;
   children: ReactNode;
   view: 'initial' | 'survey' | 'feedback';
-  isInitialRender?: boolean;
 }
 
 const modalVariants = cva(
@@ -45,7 +44,6 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   stepNumber,
   children,
   view,
-  isInitialRender,
 }) => {
   const duration = 0.2;
 
