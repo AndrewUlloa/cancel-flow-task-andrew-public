@@ -33,7 +33,7 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
           
         >
           <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
-            Hey mate,<br className="hidden sm:block" />Quick one before you go.
+            Hey mate,<br /> Quick one before you go.
           </h1>
           <h2 className="text-[22px] sm:text-[36px] italic font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
             Have you found a job yet?
