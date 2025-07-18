@@ -11,6 +11,7 @@
     "db:setup": "supabase start && PGPASSWORD=postgres psql -h localhost -p 54322 -U postgres -d postgres -f seed.sql"
   },
   "dependencies": {
+    "@number-flow/react": "^0.5.10",
     "@supabase/supabase-js": "^2.51.0",
     "@vercel/analytics": "^1.5.0",
     "@vercel/blob": "^1.1.1",
