@@ -93,34 +93,62 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                 )}
               </AnimatePresence>
 
-              <div className='flex-grow text-center'>
-                <h2 className='text-[14px] sm:text-[16px] font-semibold text-[#41403d]'>
+              {/* Mobile Header */}
+              <motion.div
+                layout
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className='flex flex-col items-center sm:hidden'
+              >
+                <motion.h2 layout="position" className='text-[14px] font-semibold text-[#41403d]'>
                   {title}
-                </h2>
-              </div>
-
-              <div className='absolute right-20 flex items-center'>
+                </motion.h2>
                 <AnimatePresence>
                   {stepNumber !== null && (
                     <motion.div
-                      layout
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }}
-                      transition={{ duration: 0.3, ease: 'easeOut', delay: 0.1 }}
-                      className='flex items-center gap-3'
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      className='flex items-center gap-3 pt-1'
                     >
                       <div className='flex items-center gap-1'>
                         <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 1 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
                         <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 2 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
                         <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 3 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
                       </div>
-                      <span className='text-[12px] sm:text-[14px] text-[#62605c] tracking-[-0.28px]'>
+                      <span className='text-[12px] text-[#62605c] tracking-[-0.28px]'>
                         {`Step ${stepNumber} of 3`}
                       </span>
                     </motion.div>
                   )}
                 </AnimatePresence>
+              </motion.div>
+
+              {/* Desktop Header */}
+              <div className='hidden sm:flex w-full items-center justify-center'>
+                <h2 className='text-[16px] font-semibold text-[#41403d]'>{title}</h2>
+                <div className='absolute right-16'>
+                  <AnimatePresence>
+                    {stepNumber !== null && (
+                      <motion.div
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 20 }}
+                        transition={{ duration: 0.3, ease: 'easeOut', delay: 0.1 }}
+                        className='flex items-center gap-3'
+                      >
+                        <div className='flex items-center gap-1'>
+                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 1 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 2 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 3 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                        </div>
+                        <span className='text-[14px] text-[#62605c] tracking-[-0.28px]'>
+                          {`Step ${stepNumber} of 3`}
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
 
               <button
