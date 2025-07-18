@@ -21,17 +21,23 @@ interface CancellationSurveyModalProps {
 }
 
 const stepVariants = {
-  hidden: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? 50 : -50,
-  }),
+  hidden: (custom: { direction: number; view: string; isInitialRender: boolean }) => {
+    if (custom.view === 'initial' && custom.isInitialRender) {
+      return { opacity: 0, y: 50 };
+    }
+    return {
+      opacity: 0,
+      x: custom.direction > 0 ? 50 : -50,
+    };
+  },
   visible: {
     opacity: 1,
     x: 0,
+    y: 0,
   },
-  exit: (direction: number) => ({
+  exit: (custom: { direction: number; }) => ({
     opacity: 0,
-    x: direction > 0 ? -50 : 50,
+    x: custom.direction > 0 ? -50 : 50,
   }),
 };
 
@@ -61,20 +67,25 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   });
   const [view, setView] = useState<'initial' | 'survey' | 'feedback'>('initial');
   const [direction, setDirection] = useState(1);
+  const [isInitialRender, setIsInitialRender] = useState(true);
 
   useEffect(() => {
     if (!isOpen) {
-    setView('initial');
-    setAnswers({
-      foundJobWithMigrateMate: null,
-      rolesAppliedThroughMigrateMate: null,
-      companiesEmailedDirectly: null,
-      companiesInterviewedWith: null
-    });
+      setView('initial');
+      setAnswers({
+        foundJobWithMigrateMate: null,
+        rolesAppliedThroughMigrateMate: null,
+        companiesEmailedDirectly: null,
+        companiesInterviewedWith: null
+      });
+      setIsInitialRender(true);
     }
   }, [isOpen]);
 
   const changeView = (newView: 'initial' | 'survey' | 'feedback') => {
+    if (isInitialRender) {
+      setIsInitialRender(false);
+    }
     setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
     setView(newView);
   };
@@ -113,11 +124,11 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     >
       <div className='flex flex-row gap-5'>
         <div className='flex-1'>
-          <AnimatePresence mode="popLayout" custom={direction}>
+          <AnimatePresence mode="popLayout" custom={{ direction, view, isInitialRender }}>
             <motion.div
               layout
               key={view}
-              custom={direction}
+              custom={{ direction, view, isInitialRender }}
               variants={stepVariants}
               initial="hidden"
               animate="visible"
