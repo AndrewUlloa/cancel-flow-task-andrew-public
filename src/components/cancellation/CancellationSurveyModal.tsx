@@ -45,7 +45,7 @@ const optionButtonVariants = cva(
 const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
   onClose,
-  onBack: _onBack,
+  onBack,
   onContinue
 }) => {
   const [answers, setAnswers] = useState<SurveyAnswers>({
@@ -148,7 +148,14 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             {/* Desktop Back Button */}
             {view !== 'initial' && (
               <button
-                onClick={() => setView('initial')}
+                onClick={() => {
+                  // For step 1 back, close modal externally
+                  if (view === 'survey') {
+                    onBack();
+                  } else {
+                    setView('initial');
+                  }
+                }}
                 className="absolute left-5 hidden sm:flex items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,7 +306,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               style={{ flexBasis: 'clamp(260px,55%,540px)' }}>
               {/* Mobile Back Button */}
               <button
-                onClick={() => setView('initial')}
+                onClick={() => {
+                  if (view === 'survey') {
+                    onBack();
+                  } else {
+                    setView('initial');
+                  }
+                }}
                 className="flex sm:hidden items-center gap-2 text-[#62605c] hover:text-[#41403d] transition-colors mb-3"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
