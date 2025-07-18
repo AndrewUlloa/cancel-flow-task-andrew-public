@@ -1,13 +1,14 @@
 import React from 'react';
-import Image from 'next/image';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import { SurveyAnswers } from '../CancellationSurveyModal';
 
+type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' | '5+';
+
 interface SurveyStepProps {
   answers: SurveyAnswers;
-  onAnswer: (key: keyof SurveyAnswers, value: any) => void;
+  onAnswer: (key: keyof SurveyAnswers, value: SurveyOption) => void;
   onNext: () => void;
   onBack: () => void;
 }
@@ -91,7 +92,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext, onBa
               {['0', '1-5', '6-20', '20+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('rolesAppliedThroughMigrateMate', option as any)}
+                  onClick={() => onAnswer('rolesAppliedThroughMigrateMate', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.rolesAppliedThroughMigrateMate === option
                   }), 'rounded-[4px] h-[30px] px-6')}
@@ -111,7 +112,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext, onBa
               {['0', '1-5', '6-20', '20+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('companiesEmailedDirectly', option as any)}
+                  onClick={() => onAnswer('companiesEmailedDirectly', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.companiesEmailedDirectly === option
                   }), 'rounded-[4px] h-[30px] px-6')}
@@ -131,7 +132,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onNext, onBa
               {['0', '1-2', '3-5', '5+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('companiesInterviewedWith', option as any)}
+                  onClick={() => onAnswer('companiesInterviewedWith', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.companiesInterviewedWith === option
                   }), 'rounded-[4px] h-[30px] px-6')}
