@@ -11,6 +11,7 @@ import SharedImage from './SharedImage';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { useABTesting } from '@/hooks/useABTesting';
+import ReasonStep from './steps/ReasonStep';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -48,10 +49,11 @@ const stepVariants = {
 const stepOrder = {
   initial: 0,
   'keep-subscription': 1,
-  survey: 1,
-  feedback: 2,
-  visaHelp: 3,
-  completion: 4,
+  survey: 2,
+  reason: 3,
+  feedback: 4,
+  visaHelp: 5,
+  completion: 4, // For variant B, completion is after reason
 };
 
 // No variant calculation needed; image fills parent height.
@@ -71,8 +73,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesInterviewedWith: null
   });
   // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
-  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription'>('initial');
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
   const [feedback, setFeedback] = useState('');
@@ -80,6 +83,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [visaType, setVisaType] = useState('');
   const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
   const [isSurveyStepComplete, setIsSurveyStepComplete] = useState(false);
+  const [cancellationReason, setCancellationReason] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -96,14 +100,20 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       setFeedback('');
       setVisaType('');
       setShowCompletionHighlight(false);
+      setCancellationReason(null);
     }
   }, [isOpen]);
 
-  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription') => {
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason') => {
     if (isInitialRender) {
       setIsInitialRender(false);
     }
-    if ((view === 'keep-subscription' && newView === 'survey') || (view === 'survey' && newView === 'keep-subscription')) {
+    if (
+      (view === 'keep-subscription' && newView === 'survey') ||
+      (view === 'survey' && newView === 'reason') ||
+      (view === 'reason' && newView === 'feedback') ||
+      (view === 'survey' && newView === 'keep-subscription')
+    ) {
       setDirection(1);
     } else {
       setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
@@ -122,13 +132,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   };
 
   // The first survey question (foundJobWithMigrateMate) is only required if the user HAS found a job.
-  const isSurveyComplete = hasFoundJob === false
-    ? (
-        Object.entries(answers)
-          .filter(([key]) => key !== 'foundJobWithMigrateMate')
-          .every(([, value]) => value !== null)
-      )
-    : Object.values(answers).every(answer => answer !== null);
+  // Note: isSurveyComplete is replaced by isSurveyStepComplete from the SurveyStep component
   const isFeedbackComplete = feedback.trim().length >= 25;
   const VALID_VISA_TYPES_RAW = [
     'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
@@ -143,8 +147,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const normalizeVisa=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
   const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa(visaType.trim()));
   const isVisaHelpComplete = providesLawyer !== null && visaType.trim().length > 0 && isVisaValid;
+  const isReasonStepComplete = cancellationReason !== null;
   const continueDisabled =
-    (view === 'survey' && !isSurveyComplete) ||
+    (view === 'survey' && !isSurveyStepComplete) ||
+    (view === 'reason' && !isReasonStepComplete) ||
     (view === 'feedback' && !isFeedbackComplete) ||
     (view === 'visaHelp' && !isVisaHelpComplete);
 
@@ -160,6 +166,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     setFeedback('');
     setProvidesLawyer(null);
     setVisaType('');
+    setCancellationReason(null);
     setView('initial');
     setIsInitialRender(true);
     setShowCompletionHighlight(false);
@@ -169,7 +176,22 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     if (view === 'keep-subscription') {
       changeView('survey');
     } else if (view === 'survey') {
-      changeView('feedback');
+      if (variant === 'B') {
+        changeView('reason');
+      } else {
+        changeView('feedback');
+      }
+    } else if (view === 'reason') {
+      if (variant === 'B') {
+        setShowCompletionHighlight(true);
+        setTimeout(() => {
+          if (onContinue) onContinue(answers);
+          changeView('completion');
+          setShowCompletionHighlight(false);
+        }, 800);
+      } else {
+        changeView('feedback');
+      }
     } else if (view === 'feedback') {
       changeView('visaHelp');
     } else if (view === 'visaHelp') {
@@ -203,11 +225,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
         ? 1
         : view === 'survey'
           ? 2
-          : view === 'feedback'
+          : view === 'reason'
             ? 3
-            : view === 'visaHelp'
-              ? 4
-              : null
+            : null
       : view === 'survey'
         ? 1
         : view === 'feedback'
@@ -226,10 +246,18 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       }
     } else if (view === 'keep-subscription') {
       changeView('initial');
-    } else if (view === 'feedback') {
+    } else if (view === 'reason') {
       changeView('survey');
+    } else if (view === 'feedback') {
+      if (variant === 'B') {
+        changeView('reason');
+      } else {
+        changeView('survey');
+      }
     } else if (view === 'visaHelp') {
       changeView('feedback');
+    } else if (view === 'completion' && variant === 'B') {
+      changeView('reason');
     } else {
       onBack();
     }
@@ -314,13 +342,21 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   onCompletionChange={setIsSurveyStepComplete}
                 />
               )}
-              {view === 'feedback' && (
+              {view === 'reason' && variant === 'B' && (
+                <ReasonStep
+                  selectedReason={cancellationReason}
+                  onReasonSelect={setCancellationReason}
+                  onAcceptOffer={handleAcceptOffer}
+                  onCompleteCancellation={handleContinue}
+                />
+              )}
+              {view === 'feedback' && variant !== 'B' && (
                 <FeedbackStep
                   feedback={feedback}
                   setFeedback={setFeedback}
                 />
               )}
-              {view === 'visaHelp' && (
+              {view === 'visaHelp' && variant !== 'B' && (
                 <VisaHelpStep
                   providesLawyer={providesLawyer}
                   setProvidesLawyer={val => setProvidesLawyer(val)}
@@ -344,23 +380,51 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
             <Button
-              onClick={view === 'completion' ? handleFinish : handleContinue}
-              disabled={continueDisabled}
+              onClick={
+                view === 'completion'
+                  ? handleFinish
+                  : view === 'reason' && !isReasonStepComplete
+                  ? () => {}
+                  : handleContinue
+              }
+              disabled={continueDisabled && view !== 'reason'}
               className={buttonClasses}
             >
-              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : view === 'keep-subscription' ? 'No thanks' : 'Continue'}
+              {view === 'completion'
+                ? 'Finish'
+                : view === 'visaHelp'
+                ? 'Complete cancellation'
+                : view === 'keep-subscription'
+                ? 'No thanks'
+                : view === 'reason'
+                ? 'Complete cancellation'
+                : 'Continue'}
             </Button>
           </div>
 
           {/* Mobile (sticks to bottom) */}
-          <div className="sm:hidden bg-white  w-full mt-3">
+          <div className="sm:hidden bg-white w-full mt-3">
             <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
               <Button
-                onClick={view === 'completion' ? handleFinish : handleContinue}
-                disabled={continueDisabled}
+                onClick={
+                  view === 'completion'
+                    ? handleFinish
+                    : view === 'reason' && !isReasonStepComplete
+                    ? () => {}
+                    : handleContinue
+                }
+                disabled={continueDisabled && view !== 'reason'}
                 className={buttonClasses}
               >
-                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : view === 'keep-subscription' ? 'No thanks' : 'Continue'}
+                {view === 'completion'
+                  ? 'Finish'
+                  : view === 'visaHelp'
+                  ? 'Complete cancellation'
+                  : view === 'keep-subscription'
+                  ? 'No thanks'
+                  : view === 'reason'
+                  ? 'Complete cancellation'
+                  : 'Continue'}
               </Button>
             </div>
           </div>

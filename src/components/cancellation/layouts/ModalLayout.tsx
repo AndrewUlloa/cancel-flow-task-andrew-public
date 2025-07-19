@@ -47,7 +47,7 @@ interface ModalLayoutProps {
   title: string;
   stepNumber: number | null;
   children: ReactNode;
-  view: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription';
+  view: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason';
   isComplete?: boolean;
 }
 
