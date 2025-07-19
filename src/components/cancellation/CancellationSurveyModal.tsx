@@ -72,6 +72,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [feedback, setFeedback] = useState('');
   const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
   const [visaType, setVisaType] = useState('');
+  const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -139,8 +140,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     } else if (view === 'feedback') {
       changeView('visaHelp');
     } else if (view === 'visaHelp') {
-      if(onContinue) onContinue(answers);
-      changeView('completion');
+      // Trigger a short visual highlight so the progress pill can turn green before leaving
+      setShowCompletionHighlight(true);
+      setTimeout(() => {
+        if(onContinue) onContinue(answers);
+        changeView('completion');
+        setShowCompletionHighlight(false);
+      }, 800); // 0.6s delay gives time for the pill animation
     }
   };
 
@@ -169,7 +175,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       title={title}
       stepNumber={stepNumber}
       view={view}
-      isComplete={isComplete}
+      isComplete={isComplete || showCompletionHighlight}
     >
       <div className='flex flex-row gap-5'>
         <div className='flex-1'>

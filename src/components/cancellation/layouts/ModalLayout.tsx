@@ -27,7 +27,12 @@ const ProgressPill = ({ status }: { status: 'completed' | 'current' | 'pending' 
   );
 };
 
-const getPillStatus = (pillIndex: number, currentStep: number | null): 'completed' | 'current' | 'pending' => {
+const getPillStatus = (
+  pillIndex: number,
+  currentStep: number | null,
+  isComplete: boolean
+): 'completed' | 'current' | 'pending' => {
+  if (isComplete) return 'completed';
   if (!currentStep) return 'pending';
   if (currentStep > pillIndex) return 'completed';
   if (currentStep === pillIndex) return 'current';
@@ -156,13 +161,35 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                       className='flex items-center gap-3 pt-1'
                     >
                       <div className='flex items-center gap-1'>
-                        <ProgressPill status={getPillStatus(1, stepNumber)} />
-                        <ProgressPill status={getPillStatus(2, stepNumber)} />
-                        <ProgressPill status={getPillStatus(3, stepNumber)} />
+                        <ProgressPill status={getPillStatus(1, stepNumber, isComplete)} />
+                        <ProgressPill status={getPillStatus(2, stepNumber, isComplete)} />
+                        <ProgressPill status={getPillStatus(3, stepNumber, isComplete)} />
                       </div>
-                      <span className='text-[12px] text-[#62605c] tracking-[-0.28px]'>
-                        {isComplete ? 'Completed' : `Step ${stepNumber} of 3`}
-                      </span>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {isComplete ? (
+                          <motion.span
+                            key="completed-mobile"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration }}
+                            className='text-[12px] text-[#62605c] tracking-[-0.28px]'
+                          >
+                            Completed
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="step-mobile"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration }}
+                            className='text-[12px] text-[#62605c] tracking-[-0.28px]'
+                          >
+                            {`Step ${stepNumber} of 3`}
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -182,13 +209,35 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                         className='flex items-center gap-3'
                       >
                         <div className='flex items-center gap-1'>
-                          <ProgressPill status={getPillStatus(1, stepNumber)} />
-                          <ProgressPill status={getPillStatus(2, stepNumber)} />
-                          <ProgressPill status={getPillStatus(3, stepNumber)} />
+                          <ProgressPill status={getPillStatus(1, stepNumber, isComplete)} />
+                          <ProgressPill status={getPillStatus(2, stepNumber, isComplete)} />
+                          <ProgressPill status={getPillStatus(3, stepNumber, isComplete)} />
                         </div>
-                        <span className='text-[14px] text-[#62605c] tracking-[-0.28px]'>
-                          {isComplete ? 'Completed' : `Step ${stepNumber} of 3`}
-                        </span>
+                        <AnimatePresence mode="wait" initial={false}>
+                          {isComplete ? (
+                            <motion.span
+                              key="completed-desktop"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration }}
+                              className='text-[14px] text-[#62605c] tracking-[-0.28px]'
+                            >
+                              Completed
+                            </motion.span>
+                          ) : (
+                            <motion.span
+                              key="step-desktop"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration }}
+                              className='text-[14px] text-[#62605c] tracking-[-0.28px]'
+                            >
+                              {`Step ${stepNumber} of 3`}
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
                       </motion.div>
                     )}
                   </AnimatePresence>
