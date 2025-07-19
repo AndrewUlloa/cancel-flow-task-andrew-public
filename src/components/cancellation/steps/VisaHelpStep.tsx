@@ -8,9 +8,10 @@ interface VisaHelpStepProps {
   setProvidesLawyer: (val: boolean) => void;
   visaType: string;
   setVisaType: (val: string) => void;
+  foundJobWithMigrateMate: 'yes' | 'no' | null;
 }
 
-const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvidesLawyer, visaType, setVisaType }) => {
+const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvidesLawyer, visaType, setVisaType, foundJobWithMigrateMate }) => {
   // (was: followUpVariants) removed unused constant to satisfy linter
 
   const introText = useMemo(() => {
@@ -73,17 +74,25 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
       <div className="w-full min-w-0 space-y-6 sm:pb-0">
         {/* Heading */}
         <div className="text-[24px] sm:text-[36px] leading-36 tracking-tight text-warm-gray-800 font-semibold">
-          <p>You landed the job!</p>
-          <p className="italic">That’s what we live for.</p>
+          {foundJobWithMigrateMate === 'yes' ? (
+            <p>We helped you land the job, now let’s help you secure your visa.</p>
+          ) : (
+            <>
+              <p>You landed the job!</p>
+              <p className="italic">That’s what we live for.</p>
+            </>
+          )}
         </div>
 
         {/* Mobile Divider */}
         <div className="w-full h-px bg-warm-gray-300 sm:hidden" />
 
         {/* Sub-heading */}
-        <p className="text-[18px] sm:text-[20px] leading-[26px] tracking-tighter text-warm-gray-800 font-semibold max-w-[540px]">
-          Even if it wasn’t through Migrate Mate, let us help get your visa sorted.
-        </p>
+        {foundJobWithMigrateMate !== 'yes' && (
+          <p className="text-[18px] sm:text-[20px] leading-[26px] tracking-tighter text-warm-gray-800 font-semibold max-w-[540px]">
+            Even if it wasn’t through Migrate Mate, let us help get your visa sorted.
+          </p>
+        )}
 
         {/* Question Block */}
         <div className="space-y-4">

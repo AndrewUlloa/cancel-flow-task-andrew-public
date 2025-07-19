@@ -1,6 +1,11 @@
 import React from 'react';
+import CompletionStepYes from './CompletionStepYes';
 
-const CompletionStep: React.FC = () => {
+const CompletionStep: React.FC<{ providesLawyer: boolean | null; handleFinish: () => void; }> = ({ providesLawyer, handleFinish }) => {
+  if (providesLawyer) {
+    return <CompletionStepYes handleFinish={handleFinish} />;
+  }
+
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
