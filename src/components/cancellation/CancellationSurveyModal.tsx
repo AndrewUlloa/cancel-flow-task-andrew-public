@@ -5,6 +5,7 @@ import InitialStep from './steps/InitialStep';
 import SurveyStep from './steps/SurveyStep';
 import FeedbackStep from './steps/FeedbackStep';
 import VisaHelpStep from './steps/VisaHelpStep';
+import CompletionStep from './steps/CompletionStep';
 import SharedImage from './SharedImage';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,7 @@ interface CancellationSurveyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBack: () => void;
-  onContinue: (answers: SurveyAnswers) => void;
+  onContinue?: (answers: SurveyAnswers) => void;
 }
 
 const stepVariants = {
@@ -46,6 +47,7 @@ const stepOrder = {
   survey: 1,
   feedback: 2,
   visaHelp: 3,
+  completion: 4,
 };
 
 const imageHeights = {
@@ -53,6 +55,7 @@ const imageHeights = {
   survey: 'h-[512px]',
   feedback: 'h-[417px]',
   visaHelp: 'h-[512px]',
+  completion: 'h-[512px]',
 }
 
 const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
@@ -67,7 +70,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesEmailedDirectly: null,
     companiesInterviewedWith: null
   });
-  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp'>('initial');
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
   const [feedback, setFeedback] = useState('');
@@ -88,7 +91,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }
   }, [isOpen]);
 
-  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp') => {
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion') => {
     if (isInitialRender) {
       setIsInitialRender(false);
     }
@@ -132,12 +135,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     } else if (view === 'feedback') {
       changeView('visaHelp');
     } else if (view === 'visaHelp') {
-      onContinue(answers);
+      if(onContinue) onContinue(answers);
+      changeView('completion');
     }
   };
 
   const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
-  const title = "Subscription Cancellation";
+  const title = view === 'completion' ? "Subscription Cancelled" : "Subscription Cancellation";
 
   const handleBack = () => {
     if (view === 'survey') {
@@ -151,6 +155,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }
   };
 
+  const isComplete = view === 'completion';
+
   return (
     <ModalLayout
       isOpen={isOpen}
@@ -159,6 +165,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       title={title}
       stepNumber={stepNumber}
       view={view}
+      isComplete={isComplete}
     >
       <div className='flex flex-row gap-5'>
         <div className='flex-1'>
@@ -200,14 +207,17 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   setVisaType={setVisaType}
                 />
               )}
+              {view === 'completion' && (
+                <CompletionStep />
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
         <SharedImage heightClass={imageHeights[view]} />
       </div>
 
-      {/* Shared Continue Button - appears for survey & feedback views */}
-      {view !== 'initial' && (
+      {/* Shared Continue Button */}
+      {view !== 'initial' && view !== 'completion' && (
         <>
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
@@ -217,8 +227,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               className={cn(
                 'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
                 continueDisabled
-                  ? 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
-                  : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+                  ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+                  : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
               )}
             >
               {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
@@ -234,8 +244,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 className={cn(
                   'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
                   continueDisabled
-                    ? 'bg-[#e6e6e6] text-[#b5b3af] cursor-not-allowed'
-                    : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
+                    ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+                    : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
                 )}
               >
                 {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
@@ -243,6 +253,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             </div>
           </div>
         </>
+      )}
+      {view === 'completion' && (
+        <div className="w-full mt-4">
+          <Button onClick={onClose} className="w-full bg-brand-primary text-white hover:bg-brand-primary-hover">
+            Finish
+          </Button>
+        </div>
       )}
     </ModalLayout>
   );

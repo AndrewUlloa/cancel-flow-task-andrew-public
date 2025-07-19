@@ -72,17 +72,6 @@ export default function ProfilePage() {
     setIsCancellationModalOpen(false);
   };
 
-  const handleSurveyContinue = (answers: {
-    foundJobWithMigrateMate: 'yes' | 'no' | null;
-    rolesAppliedThroughMigrateMate: '0' | '1-5' | '6-20' | '20+' | null;
-    companiesEmailedDirectly: '0' | '1-5' | '6-20' | '20+' | null;
-    companiesInterviewedWith: '0' | '1-2' | '3-5' | '5+' | null;
-  }) => {
-    console.log('Survey answers:', answers);
-    // TODO: This will proceed to step 2 of the cancellation flow
-    setIsCancellationModalOpen(false);
-  };
-
   if (loading) {
     return <LoadingSkeleton />;
   }
@@ -119,7 +108,6 @@ export default function ProfilePage() {
         isOpen={isCancellationModalOpen}
         onClose={handleModalClose}
         onBack={handleModalBack}
-        onContinue={handleSurveyContinue}
       />
     </div>
   );

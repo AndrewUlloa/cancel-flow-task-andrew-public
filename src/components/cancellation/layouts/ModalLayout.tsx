@@ -48,7 +48,8 @@ interface ModalLayoutProps {
   title: string;
   stepNumber: number | null;
   children: ReactNode;
-  view: 'initial' | 'survey' | 'feedback' | 'visaHelp';
+  view: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion';
+  isComplete?: boolean;
 }
 
 const modalVariants = cva(
@@ -82,6 +83,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   stepNumber,
   children,
   view,
+  isComplete = false,
 }) => {
   const duration = 0.2;
 
@@ -115,7 +117,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             {/* Header */}
             <div className='relative flex items-center justify-center px-0 py-[18px] h-[60px] border-b border-[#e6e6e6]'>
               <AnimatePresence>
-                {view !== 'initial' && onBack && (
+                {view !== 'initial' && !isComplete && onBack && (
                   <motion.button
                     layout
                     initial={{ opacity: 0, x: -20 }}
@@ -157,7 +159,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                         <ProgressPill status={getPillStatus(3, stepNumber)} />
                       </div>
                       <span className='text-[12px] text-[#62605c] tracking-[-0.28px]'>
-                        {`Step ${stepNumber} of 3`}
+                        {isComplete ? 'Completed' : `Step ${stepNumber} of 3`}
                       </span>
                     </motion.div>
                   )}
@@ -183,7 +185,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                           <ProgressPill status={getPillStatus(3, stepNumber)} />
                         </div>
                         <span className='text-[14px] text-[#62605c] tracking-[-0.28px]'>
-                          {`Step ${stepNumber} of 3`}
+                          {isComplete ? 'Completed' : `Step ${stepNumber} of 3`}
                         </span>
                       </motion.div>
                     )}
