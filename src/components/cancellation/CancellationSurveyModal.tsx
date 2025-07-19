@@ -384,7 +384,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 />
               )}
               {view === 'discount-confirmation' && (
-                <DiscountConfirmationStep />
+                <DiscountConfirmationStep userId={userId} />
               )}
               {view === 'completion' && (
                 variant === 'B' ? (
