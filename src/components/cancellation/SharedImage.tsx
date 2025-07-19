@@ -2,19 +2,16 @@ import React from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
-interface SharedImageProps {
-  heightClass: string;
-}
+interface SharedImageProps {}
 
-const SharedImage: React.FC<SharedImageProps> = ({ heightClass }) => {
+const SharedImage: React.FC<SharedImageProps> = () => {
   return (
     <div
-      className="hidden sm:block w-full h-full"
-      style={{ flexBasis: 'clamp(180px,45%,400px)' }}
+      className="hidden sm:block w-full flex-1 min-w-0"
     >
       <motion.div
         layout
-        className={`relative w-full ${heightClass} rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden`}
+        className="relative w-full h-full min-h-[200px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden"
         transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
       >
         <Image

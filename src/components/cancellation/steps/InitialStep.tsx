@@ -3,7 +3,11 @@ import Image from 'next/image';
 import Button from '@/components/ui/Button';
 
 interface InitialStepProps {
-  onNext: () => void;
+  /**
+   * Callback executed when the user selects an option.
+   * @param foundJob Whether the user has already found a job (true = Yes, false = No)
+   */
+  onNext: (foundJob: boolean) => void;
 }
 
 const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
@@ -46,14 +50,14 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
             <Button
               variant="secondary"
               className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
-              onClick={onNext}
+              onClick={() => onNext(true)}
             >
               Yes, I’ve found a job
             </Button>
             <Button
               variant="secondary"
               className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
-              onClick={onNext}
+              onClick={() => onNext(false)}
             >
               Not yet – I’m still looking
             </Button>
@@ -70,14 +74,14 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
           <Button
             variant="secondary"
             className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
-            onClick={onNext}
+            onClick={() => onNext(true)}
           >
             Yes, I’ve found a job
           </Button>
           <Button
             variant="secondary"
             className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] border-2 border-[#e6e6e6] text-[#62605c]"
-            onClick={onNext}
+            onClick={() => onNext(false)}
           >
             Not yet – I’m still looking
           </Button>

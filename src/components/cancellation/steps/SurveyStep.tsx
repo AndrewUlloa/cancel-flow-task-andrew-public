@@ -8,6 +8,8 @@ type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' 
 interface SurveyStepProps {
   answers: SurveyAnswers;
   onAnswer: (key: keyof SurveyAnswers, value: SurveyOption) => void;
+  /** Indicates whether the user has found a job (selected in InitialStep). Determines conditional rendering of Q1 */
+  hasFoundJob: boolean | null;
 }
 
 const optionButtonVariants = cva(
@@ -22,7 +24,7 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer }) => {
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob }) => {
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
@@ -33,7 +35,9 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer }) => {
         {/* Header */}
         <div>
           <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
-            Congrats on the new role! 🎉
+            {hasFoundJob
+              ? 'Congrats on the new role! 🎉'
+              : "Let's get you closer to your next role! 🚀"}
           </h1>
         </div>
 
@@ -42,30 +46,32 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer }) => {
 
         {/* Questions */}
         <div className="space-y-6 sm:space-y-9">
-          {/* Question 1 */}
-          <div className="space-y-3 sm:space-y-4">
-            <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
-              Did you find this job with MigrateMate?*
-            </h3>
-            <div className="flex gap-2 h-[30px]">
-              <button
-                onClick={() => onAnswer('foundJobWithMigrateMate', 'yes')}
-                className={cn(optionButtonVariants({
-                  selected: answers.foundJobWithMigrateMate === 'yes'
-                }), 'rounded-[4px] h-[30px] px-6')}
-              >
-                Yes
-              </button>
-              <button
-                onClick={() => onAnswer('foundJobWithMigrateMate', 'no')}
-                className={cn(optionButtonVariants({
-                  selected: answers.foundJobWithMigrateMate === 'no'
-                }), 'rounded-[4px] h-[30px] px-6')}
-              >
-                No
-              </button>
+          {/* Question 1 – Only relevant if the user HAS found a job */}
+          {hasFoundJob && (
+            <div className="space-y-3 sm:space-y-4">
+              <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
+                Did you find this job with MigrateMate?*
+              </h3>
+              <div className="flex gap-2 h-[30px]">
+                <button
+                  onClick={() => onAnswer('foundJobWithMigrateMate', 'yes')}
+                  className={cn(optionButtonVariants({
+                    selected: answers.foundJobWithMigrateMate === 'yes'
+                  }), 'rounded-[4px] h-[30px] px-6')}
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => onAnswer('foundJobWithMigrateMate', 'no')}
+                  className={cn(optionButtonVariants({
+                    selected: answers.foundJobWithMigrateMate === 'no'
+                  }), 'rounded-[4px] h-[30px] px-6')}
+                >
+                  No
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Question 2 */}
           <div className="space-y-3 sm:space-y-4">

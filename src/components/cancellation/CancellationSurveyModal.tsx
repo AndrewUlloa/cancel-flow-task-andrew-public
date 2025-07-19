@@ -50,13 +50,7 @@ const stepOrder = {
   completion: 4,
 };
 
-const imageHeights = {
-  initial: 'h-[512px]',
-  survey: 'h-[512px]',
-  feedback: 'h-[417px]',
-  visaHelp: 'h-[512px]',
-  completion: 'h-[512px]',
-}
+// No variant calculation needed; image fills parent height.
 
 const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
@@ -70,6 +64,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesEmailedDirectly: null,
     companiesInterviewedWith: null
   });
+  // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
+  const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
   const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
@@ -88,6 +84,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       });
       setIsInitialRender(true);
       setProvidesLawyer(null);
+      setHasFoundJob(null);
     }
   }, [isOpen]);
 
@@ -109,7 +106,14 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }));
   };
 
-  const isSurveyComplete = Object.values(answers).every(answer => answer !== null);
+  // The first survey question (foundJobWithMigrateMate) is only required if the user HAS found a job.
+  const isSurveyComplete = hasFoundJob === false
+    ? (
+        Object.entries(answers)
+          .filter(([key]) => key !== 'foundJobWithMigrateMate')
+          .every(([_, value]) => value !== null)
+      )
+    : Object.values(answers).every(answer => answer !== null);
   const isFeedbackComplete = feedback.length >= 25;
   const VALID_VISA_TYPES_RAW = [
     'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
@@ -185,12 +189,29 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               }}
             >
               {view === 'initial' && (
-                <InitialStep onNext={() => changeView('survey')} />
+                <InitialStep onNext={(foundJob)=>{
+                  setHasFoundJob(foundJob);
+                  // If the user hasn't found a job, pre-select "no" for the follow-up question so validation passes.
+                  if(!foundJob){
+                    setAnswers(prev=>({
+                      ...prev,
+                      foundJobWithMigrateMate: 'no'
+                    }));
+                  } else {
+                    // Reset to ensure the user answers explicitly when they have found a job
+                    setAnswers(prev=>({
+                      ...prev,
+                      foundJobWithMigrateMate: null
+                    }));
+                  }
+                  changeView('survey');
+                }} />
               )}
               {view === 'survey' && (
                 <SurveyStep
                   answers={answers}
                   onAnswer={handleAnswer}
+                  hasFoundJob={hasFoundJob}
                 />
               )}
               {view === 'feedback' && (
@@ -213,7 +234,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             </motion.div>
           </AnimatePresence>
         </div>
-        <SharedImage heightClass={imageHeights[view]} />
+        <SharedImage />
       </div>
 
       {/* Shared Continue Button */}
