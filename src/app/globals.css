@@ -2,30 +2,163 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #ffffff;
+  /* Color tokens */
+  --warm-gray-800: #41403d;
+  --warm-gray-700: #62605c;
+  --warm-gray-500: #b5b3af;
+  --warm-gray-300: #e6e6e6;
+  --theme-success: #4abf71;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-dm-mono);
+}
+
+/* Tailwind font family utilities */
+@layer base {
+  .font-sans {
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  }
+  
+  .font-mono {
+    font-family: var(--font-dm-mono), ui-monospace, SFMono-Regular, "SF Mono", Monaco, Inconsolata, "Roboto Mono", "Courier New", monospace;
+  }
+}
+
+/* Custom design system utilities */
+@layer utilities {
+  /* Typography utilities */
+  .text-tight {
+    letter-spacing: -0.03em;
+  }
+  
+  .text-tighter {
+    letter-spacing: -0.05em;
+  }
+  
+  .text-22 {
+    font-size: 1.375rem; /* 22px */
+  }
+  
+  .leading-21 {
+    line-height: 21px;
+  }
+  
+  .leading-36 {
+    line-height: 36px;
+  }
+  
+  /* Custom colors */
+  .text-warm-gray-800 {
+    color: var(--warm-gray-800);
+  }
+  
+  .text-warm-gray-700 {
+    color: var(--warm-gray-700);
+  }
+  
+  .text-warm-gray-500 {
+    color: var(--warm-gray-500);
+  }
+
+  .text-warm-gray-600 {
+    color: #b5b3af;
+  }
+  
+  .bg-warm-gray-100 {
+    background-color: #f6f6f6;
+  }
+  
+  .bg-warm-gray-200 {
+    background-color: #e6e6e6;
+  }
+  
+  .bg-warm-gray-300 {
+    background-color: var(--warm-gray-300);
+  }
+
+  .bg-warm-gray-600 {
+    background-color: #b5b3af;
+  }
+  
+  .border-warm-gray-100 {
+    border-color: #f6f6f6;
+  }
+  
+  .border-warm-gray-200 {
+    border-color: #e6e6e6;
+  }
+  
+  .border-warm-gray-300 {
+    border-color: var(--warm-gray-300);
+  }
+
+  /* Brand colors */
+  .bg-brand-primary {
+    background-color: #8952fc;
+  }
+  
+  .bg-brand-primary-hover {
+    background-color: #7c3aed;
+  }
+  
+  .border-brand-primary {
+    border-color: #8952fc;
+  }
+  
+  .hover\:text-warm-gray-800:hover {
+    color: #41403d;
+  }
+  
+  .hover\:bg-brand-primary-hover:hover {
+    background-color: #7c3aed;
+  }
+
+  .bg-theme-success {
+    background-color: var(--theme-success);
+  }
+
+  /* Placeholder color utility */
+  .placeholder-warm-gray-700::placeholder {
+    color: var(--warm-gray-700);
+    opacity: 1; /* override safari */
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #000000;
+    --foreground: #F9FAFB;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* Only apply centering margin on larger screens where scrollbars are more common */
+@media (min-width: 768px) {
+  body {
+    /* Add left margin to optically center content when scrollbar appears */
+    margin-left: calc(100vw - 100%);
+  }
 }
 
 /* Prevent layout shift when scrollbar appears */
 html {
   /* Fallback for Safari and older browsers */
   overflow-y: scroll;
+  /* Match body background so margin area isn't black */
+  background: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    background: #F9FAFB;
+  }
 }
 
 /* Modern approach - only apply if supported (not Safari) */
@@ -33,5 +166,25 @@ html {
   html {
     overflow-y: auto;
     scrollbar-gutter: stable;
+  }
+}
+
+/* Mobile-specific optimizations for layout stability */
+@media (max-width: 359px) {
+  /* Reduce padding on very narrow screens to prevent overflow */
+  .px-6 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  /* Ensure buttons have enough space and don't wrap */
+  .header-buttons {
+    gap: 0.5rem;
+  }
+  
+  /* Prevent text wrapping in critical UI elements */
+  button {
+    min-height: 2.75rem; /* Maintain touch target size */
+    font-size: 0.875rem; /* Slightly smaller text on very narrow screens */
   }
 }

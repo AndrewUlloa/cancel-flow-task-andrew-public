@@ -1,0 +1,311 @@
+import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import ModalLayout from './layouts/ModalLayout';
+import InitialStep from './steps/InitialStep';
+import SurveyStep from './steps/SurveyStep';
+import FeedbackStep from './steps/FeedbackStep';
+import VisaHelpStep from './steps/VisaHelpStep';
+import CompletionStep from './steps/CompletionStep';
+import SharedImage from './SharedImage';
+import Button from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
+
+export interface SurveyAnswers {
+  foundJobWithMigrateMate: 'yes' | 'no' | null;
+  rolesAppliedThroughMigrateMate: '0' | '1-5' | '6-20' | '20+' | null;
+  companiesEmailedDirectly: '0' | '1-5' | '6-20' | '20+' | null;
+  companiesInterviewedWith: '0' | '1-2' | '3-5' | '5+' | null;
+}
+
+interface CancellationSurveyModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onBack: () => void;
+  onContinue?: (answers: SurveyAnswers) => void;
+}
+
+const stepVariants = {
+  hidden: (custom: { isInitialRender: boolean }) => ({
+    // Start slightly smaller (except on the very first render of the modal)
+    opacity: 0,
+    scale: custom.isInitialRender ? 1 : 0.95,
+  }),
+  visible: {
+    // Fully visible at normal size
+    opacity: 1,
+    scale: 1,
+  },
+  exit: {
+    // Fade out while growing slightly to add depth
+    opacity: 0,
+    scale: 1.05,
+  },
+};
+
+const stepOrder = {
+  initial: 0,
+  survey: 1,
+  feedback: 2,
+  visaHelp: 3,
+  completion: 4,
+};
+
+// No variant calculation needed; image fills parent height.
+
+const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
+  isOpen,
+  onClose,
+  onBack,
+  onContinue
+}) => {
+  const [answers, setAnswers] = useState<SurveyAnswers>({
+    foundJobWithMigrateMate: null,
+    rolesAppliedThroughMigrateMate: null,
+    companiesEmailedDirectly: null,
+    companiesInterviewedWith: null
+  });
+  // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
+  const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion'>('initial');
+  const [direction, setDirection] = useState(1);
+  const [isInitialRender, setIsInitialRender] = useState(true);
+  const [feedback, setFeedback] = useState('');
+  const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
+  const [visaType, setVisaType] = useState('');
+  const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setView('initial');
+      setAnswers({
+        foundJobWithMigrateMate: null,
+        rolesAppliedThroughMigrateMate: null,
+        companiesEmailedDirectly: null,
+        companiesInterviewedWith: null
+      });
+      setIsInitialRender(true);
+      setProvidesLawyer(null);
+      setHasFoundJob(null);
+    }
+  }, [isOpen]);
+
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion') => {
+    if (isInitialRender) {
+      setIsInitialRender(false);
+    }
+    setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
+    setView(newView);
+  };
+
+  const handleAnswer = <K extends keyof SurveyAnswers>(
+    key: K,
+    value: SurveyAnswers[K]
+  ) => {
+    setAnswers(prev => ({
+      ...prev,
+      [key]: prev[key] === value ? null : value
+    }));
+  };
+
+  // The first survey question (foundJobWithMigrateMate) is only required if the user HAS found a job.
+  const isSurveyComplete = hasFoundJob === false
+    ? (
+        Object.entries(answers)
+          .filter(([key]) => key !== 'foundJobWithMigrateMate')
+          .every(([, value]) => value !== null)
+      )
+    : Object.values(answers).every(answer => answer !== null);
+  const isFeedbackComplete = feedback.trim().length >= 25;
+  const VALID_VISA_TYPES_RAW = [
+    'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
+    'L-1A', 'L-1B',
+    'O-1', 'O-2',
+    'P-1', 'P-2', 'P-3',
+    'E-1', 'E-2', 'E-3', 'TN',
+    'F-1', 'J-1', 'M-1', 'OPT', 'CPT', 'STEM OPT',
+    'Q-1', 'R-1', 'CW-1', 'I',
+    'EB-1', 'EB-2', 'EB-3', 'EB-4', 'EB-5'
+  ];
+  const normalizeVisa=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa(visaType.trim()));
+  const isVisaHelpComplete = providesLawyer !== null && visaType.trim().length > 0 && isVisaValid;
+  const continueDisabled =
+    (view === 'survey' && !isSurveyComplete) ||
+    (view === 'feedback' && !isFeedbackComplete) ||
+    (view === 'visaHelp' && !isVisaHelpComplete);
+
+  const resetAllInputs = () => {
+    // Reset all form input states to their initial values
+    setAnswers({
+      foundJobWithMigrateMate: null,
+      rolesAppliedThroughMigrateMate: null,
+      companiesEmailedDirectly: null,
+      companiesInterviewedWith: null
+    });
+    setHasFoundJob(null);
+    setFeedback('');
+    setProvidesLawyer(null);
+    setVisaType('');
+    setView('initial');
+    setIsInitialRender(true);
+    setShowCompletionHighlight(false);
+  };
+
+  const handleContinue = () => {
+    if (view === 'survey') {
+      changeView('feedback');
+    } else if (view === 'feedback') {
+      changeView('visaHelp');
+    } else if (view === 'visaHelp') {
+      // Trigger a short visual highlight so the progress pill can turn green before leaving
+      setShowCompletionHighlight(true);
+      setTimeout(() => {
+        if(onContinue) onContinue(answers);
+        changeView('completion');
+        setShowCompletionHighlight(false);
+      }, 800); // 0.6s delay gives time for the pill animation
+    }
+  };
+
+  const handleFinish = () => {
+    // Reset all inputs before closing - following web HCI best practices
+    resetAllInputs();
+    onClose();
+  };
+
+  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
+  const title = view === 'completion' ? "Subscription Cancelled" : "Subscription Cancellation";
+
+  const handleBack = () => {
+    if (view === 'survey') {
+      changeView('initial');
+    } else if (view === 'feedback') {
+      changeView('survey');
+    } else if (view === 'visaHelp') {
+      changeView('feedback');
+    } else {
+      onBack();
+    }
+  };
+
+  const isComplete = view === 'completion';
+
+  return (
+    <ModalLayout
+      isOpen={isOpen}
+      onClose={onClose}
+      onBack={handleBack}
+      title={title}
+      stepNumber={stepNumber}
+      view={view}
+      isComplete={isComplete || showCompletionHighlight}
+    >
+      <div className='flex flex-row gap-5'>
+        <div className='flex-1'>
+          <AnimatePresence mode="popLayout" custom={{ direction, view, isInitialRender }}>
+            <motion.div
+              layout
+              key={view}
+              custom={{ direction, view, isInitialRender }}
+              variants={stepVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={{
+                type: 'tween',
+                duration: 0.2,
+                ease: 'easeOut',
+              }}
+            >
+              {view === 'initial' && (
+                <InitialStep onNext={(foundJob)=>{
+                  setHasFoundJob(foundJob);
+                  // If the user hasn't found a job, pre-select "no" for the follow-up question so validation passes.
+                  if(!foundJob){
+                    setAnswers(prev=>({
+                      ...prev,
+                      foundJobWithMigrateMate: 'no'
+                    }));
+                  } else {
+                    // Reset to ensure the user answers explicitly when they have found a job
+                    setAnswers(prev=>({
+                      ...prev,
+                      foundJobWithMigrateMate: null
+                    }));
+                  }
+                  changeView('survey');
+                }} />
+              )}
+              {view === 'survey' && (
+                <SurveyStep
+                  answers={answers}
+                  onAnswer={handleAnswer}
+                  hasFoundJob={hasFoundJob}
+                />
+              )}
+              {view === 'feedback' && (
+                <FeedbackStep
+                  feedback={feedback}
+                  setFeedback={setFeedback}
+                />
+              )}
+              {view === 'visaHelp' && (
+                <VisaHelpStep
+                  providesLawyer={providesLawyer}
+                  setProvidesLawyer={val => setProvidesLawyer(val)}
+                  visaType={visaType}
+                  setVisaType={setVisaType}
+                />
+              )}
+              {view === 'completion' && (
+                <CompletionStep />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <SharedImage />
+      </div>
+
+      {/* Shared Continue Button */}
+      {view !== 'initial' && (
+        <>
+          {/* Desktop */}
+          <div className="hidden sm:block w-full mt-4">
+            <Button
+              onClick={view === 'completion' ? handleFinish : handleContinue}
+              disabled={continueDisabled}
+              className={cn(
+                'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                continueDisabled
+                  ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+                  : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
+              )}
+            >
+              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+            </Button>
+          </div>
+
+          {/* Mobile (sticks to bottom) */}
+          <div className="sm:hidden bg-white  w-full mt-3">
+            <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
+              <Button
+                onClick={view === 'completion' ? handleFinish : handleContinue}
+                disabled={continueDisabled}
+                className={cn(
+                  'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
+                  continueDisabled
+                    ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+                    : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
+                )}
+              >
+                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+    </ModalLayout>
+  );
+};
+
+export default CancellationSurveyModal; 
