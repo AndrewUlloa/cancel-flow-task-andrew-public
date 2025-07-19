@@ -283,7 +283,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       )}
       {view === 'completion' && (
         <div className="w-full mt-4">
-          <Button onClick={onClose} className="w-full bg-brand-primary text-white hover:bg-brand-primary-hover">
+          <Button 
+            onClick={onClose} 
+            className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] bg-brand-primary text-white hover:bg-brand-primary-hover"
+          >
             Finish
           </Button>
         </div>
