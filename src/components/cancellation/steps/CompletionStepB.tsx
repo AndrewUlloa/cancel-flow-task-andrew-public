@@ -6,9 +6,10 @@ import { useRouter } from 'next/navigation';
 interface CompletionStepBProps {
   // Callback executed after the CTA is clicked – typically closes the modal & resets state.
   onBackToJobs: () => void;
+  currentPeriodEnd?: string;
 }
 
-const CompletionStepB: React.FC<CompletionStepBProps> = ({ onBackToJobs }) => {
+const CompletionStepB: React.FC<CompletionStepBProps> = ({ onBackToJobs, currentPeriodEnd }) => {
   const router = useRouter();
 
   const handleClick = () => {
@@ -17,6 +18,14 @@ const CompletionStepB: React.FC<CompletionStepBProps> = ({ onBackToJobs }) => {
     // Navigate the user back to the jobs page to continue their journey
     router.push('/jobs');
   };
+
+  const formattedDate = currentPeriodEnd
+    ? new Date(currentPeriodEnd).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : 'the end of the current billing period';
 
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
@@ -47,7 +56,7 @@ const CompletionStepB: React.FC<CompletionStepBProps> = ({ onBackToJobs }) => {
 
         {/* Message Body */}
         <div className="text-warm-gray-700 text-[16px] tracking-[-0.8px] space-y-4">
-          <p>Your subscription is set to end on <span className="font-semibold">XX date</span>.</p>
+          <p>Your subscription is set to end on <span className="font-semibold">{formattedDate}</span>.</p>
           <p>You’ll still have full access until then. No further charges after that.</p>
           <p className="font-normal">Changed your mind? You can reactivate anytime before your end date.</p>
         </div>

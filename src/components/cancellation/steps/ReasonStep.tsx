@@ -13,13 +13,15 @@ const reasons = [
 
 interface ReasonStepProps {
   selectedReason: string | null;
-  onReasonSelect: (reason: string) => void;
+  onReasonSelect: (reason: string, detail: string) => void;
   onAcceptOffer: () => void;
   /**
    * Callback to inform the parent component whether the step is complete.
    * The parent can then enable / disable the shared Continue button.
    */
   onCompletionChange: (complete: boolean) => void;
+  monthlyPrice: number; // Price in cents
+  isOfferDisabled: boolean;
 }
 
 const ReasonStep: React.FC<ReasonStepProps> = ({
@@ -27,11 +29,16 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
   onReasonSelect,
   onAcceptOffer,
   onCompletionChange,
+  monthlyPrice,
+  isOfferDisabled,
 }) => {
   const isReasonSelected = selectedReason !== null;
   const [showError, setShowError] = useState(false);
   const [detail, setDetail] = useState('');
   const [optionsExited, setOptionsExited] = useState(false);
+
+  const originalPrice = monthlyPrice / 100;
+  const discountedPrice = originalPrice / 2;
 
   const handleAcceptOfferClick = () => {
     if (isReasonSelected) {
@@ -39,6 +46,13 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
       onAcceptOffer();
     } else {
       setShowError(true);
+    }
+  };
+
+  const handleDetailChange = (newDetail: string) => {
+    setDetail(newDetail);
+    if (selectedReason) {
+      onReasonSelect(selectedReason, newDetail);
     }
   };
 
@@ -50,7 +64,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
       // Only reset animation state if the user picked a different option
       setOptionsExited(false);
       setDetail('');
-      onReasonSelect(reason);
+      onReasonSelect(reason, '');
     }
   };
 
@@ -138,7 +152,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                     step="0.01"
                     min="0"
                     value={detail}
-                    onChange={(e) => setDetail(e.target.value)}
+                    onChange={(e) => handleDetailChange(e.target.value)}
                     id="detail-number"
                     className="peer w-full h-10 border border-[#62605c] rounded-lg px-3 pt-4 focus:outline-none focus:ring-2 focus:ring-[#8952fc] text-warm-gray-800 placeholder-transparent transition-all duration-300 ease-out"
                     placeholder=" "
@@ -159,7 +173,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                     id="detail-text"
                     rows={4}
                     value={detail}
-                    onChange={(e) => setDetail(e.target.value)}
+                    onChange={(e) => handleDetailChange(e.target.value)}
                     className="peer w-full border border-[#62605c] rounded-lg px-3 pt-4 pb-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#8952fc] text-warm-gray-800 placeholder-transparent transition-all duration-300 ease-out"
                     placeholder=" "
                   />
@@ -223,20 +237,26 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
           </AnimatePresence>
           <Button
             variant="primary"
-            className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600"
+            className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
             onClick={handleAcceptOfferClick}
+            disabled={isOfferDisabled}
           >
             <div className="flex flex-row justify-center items-center gap-1 text-white">
               <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
               <span>|</span>
               <div className="flex flex-row items-end gap-1">
-                <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">$12.50</span>
+                <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
                 <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
-                  $25
+                  ${originalPrice}
                 </span>
               </div>
             </div>
           </Button>
+          {isOfferDisabled && (
+            <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
+              You have already claimed this offer in the current billing period.
+            </p>
+          )}
         </div>
 
         {/* Desktop Divider */}

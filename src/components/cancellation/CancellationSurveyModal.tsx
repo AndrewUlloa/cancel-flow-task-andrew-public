@@ -14,6 +14,7 @@ import { useABTesting } from '@/hooks/useABTesting';
 import ReasonStep from './steps/ReasonStep';
 import CompletionStepB from './steps/CompletionStepB';
 import DiscountConfirmationStep from './steps/DiscountConfirmationStep';
+import { useCancellationFlow } from '@/hooks/useCancellationFlow';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -26,8 +27,11 @@ interface CancellationSurveyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBack: () => void;
-  onContinue?: (answers: SurveyAnswers) => void;
   userId: string;
+  subscriptionId: string;
+  monthlyPrice: number;
+  currentPeriodEnd?: string;
+  isOfferDisabled: boolean;
 }
 
 const stepVariants = {
@@ -65,49 +69,38 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
   onClose,
   onBack,
-  onContinue,
   userId,
+  subscriptionId,
+  monthlyPrice,
+  currentPeriodEnd,
+  isOfferDisabled,
 }) => {
   const { variant } = useABTesting(userId);
-  const [answers, setAnswers] = useState<SurveyAnswers>({
-    foundJobWithMigrateMate: null,
-    rolesAppliedThroughMigrateMate: null,
-    companiesEmailedDirectly: null,
-    companiesInterviewedWith: null
-  });
-  // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
+  const {
+    cancellationData,
+    setSurveyData,
+    confirmCancellation,
+    resetFlow,
+    acceptDownsell,
+  } = useCancellationFlow({ userId, subscriptionId, monthlyPrice, currentPeriodEnd });
+
   const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
-  const [feedback, setFeedback] = useState('');
-  const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
-  const [visaType, setVisaType] = useState('');
   const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
   const [isSurveyStepComplete, setIsSurveyStepComplete] = useState(false);
   const [cancellationReason, setCancellationReason] = useState<string | null>(null);
-  // Completion status of the reason step is determined by the ReasonStep component via callback
   const [isReasonStepComplete, setIsReasonStepComplete] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
       setView('initial');
-      setAnswers({
-        foundJobWithMigrateMate: null,
-        rolesAppliedThroughMigrateMate: null,
-        companiesEmailedDirectly: null,
-        companiesInterviewedWith: null
-      });
       setIsInitialRender(true);
-      setProvidesLawyer(null);
-      setHasFoundJob(null);
-      setFeedback('');
-      setVisaType('');
       setShowCompletionHighlight(false);
       setCancellationReason(null);
+      resetFlow();
     }
-  }, [isOpen]);
+  }, [isOpen, resetFlow]);
 
   const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation') => {
     if (isInitialRender) {
@@ -130,15 +123,14 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     key: K,
     value: SurveyAnswers[K]
   ) => {
-    setAnswers(prev => ({
-      ...prev,
-      [key]: prev[key] === value ? null : value
-    }));
+    setSurveyData({
+      [key]: cancellationData[key] === value ? null : value,
+    });
   };
 
   // The first survey question (foundJobWithMigrateMate) is only required if the user HAS found a job.
   // Note: isSurveyComplete is replaced by isSurveyStepComplete from the SurveyStep component
-  const isFeedbackComplete = feedback.trim().length >= 25;
+  const isFeedbackComplete = (cancellationData.feedback || '').trim().length >= 25;
   const VALID_VISA_TYPES_RAW = [
     'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
     'L-1A', 'L-1B',
@@ -150,8 +142,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     'EB-1', 'EB-2', 'EB-3', 'EB-4', 'EB-5'
   ];
   const normalizeVisa=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
-  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa(visaType.trim()));
-  const isVisaHelpComplete = providesLawyer !== null && visaType.trim().length > 0 && isVisaValid;
+  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa((cancellationData.visaType || '').trim()));
+  const isVisaHelpComplete = cancellationData.providesLawyer !== null && (cancellationData.visaType || '').trim().length > 0 && isVisaValid;
   const continueDisabled =
     (view === 'survey' && !isSurveyStepComplete) ||
     (view === 'reason' && !isReasonStepComplete) ||
@@ -159,18 +151,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     (view === 'visaHelp' && !isVisaHelpComplete);
 
   const resetAllInputs = () => {
-    // Reset all form input states to their initial values
-    setAnswers({
-      foundJobWithMigrateMate: null,
-      rolesAppliedThroughMigrateMate: null,
-      companiesEmailedDirectly: null,
-      companiesInterviewedWith: null
-    });
-    setHasFoundJob(null);
-    setFeedback('');
-    setProvidesLawyer(null);
-    setVisaType('');
-    setCancellationReason(null);
+    resetFlow();
     setView('initial');
     setIsInitialRender(true);
     setShowCompletionHighlight(false);
@@ -189,7 +170,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       if (variant === 'B') {
         setShowCompletionHighlight(true);
         setTimeout(() => {
-          if (onContinue) onContinue(answers);
+          confirmCancellation(cancellationData);
           changeView('completion');
           setShowCompletionHighlight(false);
         }, 800);
@@ -202,7 +183,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       // Trigger a short visual highlight so the progress pill can turn green before leaving
       setShowCompletionHighlight(true);
       setTimeout(() => {
-        if(onContinue) onContinue(answers);
+        confirmCancellation(cancellationData);
         changeView('completion');
         setShowCompletionHighlight(false);
       }, 800); // 0.6s delay gives time for the pill animation
@@ -215,12 +196,19 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     onClose();
   };
 
-  const handleAcceptOffer = () => {
-    setShowCompletionHighlight(true);
-    setTimeout(() => {
-      changeView('discount-confirmation');
-      setShowCompletionHighlight(false);
-    }, 800);
+  const handleAcceptOffer = async () => {
+    try {
+      await acceptDownsell();
+      setShowCompletionHighlight(true);
+      setTimeout(() => {
+        changeView('discount-confirmation');
+        setShowCompletionHighlight(false);
+      }, 800);
+    } catch {
+      // Error is already logged in the hook, no need to log again.
+      // You could potentially show a toast notification here.
+      console.log('UI received an error from acceptDownsell');
+    }
   };
 
 
@@ -325,20 +313,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             >
               {view === 'initial' && (
                 <InitialStep onNext={(foundJob)=>{
-                  setHasFoundJob(foundJob);
-                  // If the user hasn't found a job, pre-select "no" for the follow-up question so validation passes.
-                  if(!foundJob){
-                    setAnswers(prev=>({
-                      ...prev,
-                      foundJobWithMigrateMate: 'no'
-                    }));
-                  } else {
-                    // Reset to ensure the user answers explicitly when they have found a job
-                    setAnswers(prev=>({
-                      ...prev,
-                      foundJobWithMigrateMate: null
-                    }));
-                  }
+                  setSurveyData({ foundJobWithMigrateMate: foundJob ? null : 'no' });
                   if (variant === 'B') {
                     changeView('keep-subscription');
                   } else {
@@ -349,38 +324,44 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               {view === 'keep-subscription' && (
                 <KeepSubscriptionStep
                   onAcceptOffer={handleAcceptOffer}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
                 />
               )}
               {view === 'survey' && (
                 <SurveyStep
-                  answers={answers}
+                  answers={cancellationData}
                   onAnswer={handleAnswer}
                   onAcceptOffer={handleAcceptOffer}
                   variant={variant}
                   onCompletionChange={setIsSurveyStepComplete}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
                 />
               )}
               {view === 'reason' && variant === 'B' && (
                 <ReasonStep
-                  selectedReason={cancellationReason}
-                  onReasonSelect={setCancellationReason}
+                  selectedReason={cancellationData.reason || null}
+                  onReasonSelect={(reason, detail) => setSurveyData({ reason, reasonDetail: detail })}
                   onAcceptOffer={handleAcceptOffer}
                   onCompletionChange={setIsReasonStepComplete}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
                 />
               )}
               {view === 'feedback' && variant !== 'B' && (
                 <FeedbackStep
-                  feedback={feedback}
-                  setFeedback={setFeedback}
+                  feedback={cancellationData.feedback || ''}
+                  setFeedback={(feedback) => setSurveyData({ feedback })}
                 />
               )}
               {view === 'visaHelp' && variant !== 'B' && (
                 <VisaHelpStep
-                  providesLawyer={providesLawyer}
-                  setProvidesLawyer={val => setProvidesLawyer(val)}
-                  visaType={visaType}
-                  setVisaType={setVisaType}
-                  foundJobWithMigrateMate={answers.foundJobWithMigrateMate}
+                  providesLawyer={cancellationData.providesLawyer === undefined ? null : cancellationData.providesLawyer}
+                  setProvidesLawyer={(val) => setSurveyData({ providesLawyer: val })}
+                  visaType={cancellationData.visaType || ''}
+                  setVisaType={(visaType) => setSurveyData({ visaType })}
+                  foundJobWithMigrateMate={cancellationData.foundJobWithMigrateMate}
                 />
               )}
               {view === 'discount-confirmation' && (
@@ -388,9 +369,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               )}
               {view === 'completion' && (
                 variant === 'B' ? (
-                  <CompletionStepB onBackToJobs={handleFinish} />
+                  <CompletionStepB onBackToJobs={handleFinish} currentPeriodEnd={cancellationData.currentPeriodEnd} />
                 ) : (
-                  <CompletionStep providesLawyer={providesLawyer} />
+                  <CompletionStep providesLawyer={cancellationData.providesLawyer || null} />
                 )
               )}
             </motion.div>

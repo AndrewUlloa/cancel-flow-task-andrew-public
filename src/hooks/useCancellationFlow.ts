@@ -1,5 +1,13 @@
 import { useState, useCallback } from 'react';
 import { useABTesting } from './useABTesting';
+import {
+  processCancellation,
+  validateCancellationInput,
+  sanitizeInput,
+  CreateCancellationParams,
+  processDownsellAcceptance,
+} from '@/services/cancellationService';
+import { SurveyAnswers } from '@/components/cancellation/CancellationSurveyModal';
 
 export type CancellationStep = 'reason-selection' | 'downsell-offer' | 'confirmation' | 'completed';
 
@@ -9,13 +17,19 @@ export interface CancellationReason {
   value: string;
 }
 
-export interface CancellationData {
+export interface CancellationData extends SurveyAnswers {
   userId: string;
   subscriptionId: string;
   downsellVariant: 'A' | 'B';
   reason?: string;
+  feedback?: string;
+  providesLawyer?: boolean;
+  visaType?: string;
   acceptedDownsell: boolean;
   currentStep: CancellationStep;
+  currentPeriodEnd?: string;
+  reasonDetail?: string;
+  offeredDiscountPrice?: number;
 }
 
 export const cancellationReasons: CancellationReason[] = [
@@ -31,9 +45,10 @@ interface UseCancellationFlowProps {
   userId: string;
   subscriptionId: string;
   monthlyPrice: number;
+  currentPeriodEnd?: string;
 }
 
-export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: UseCancellationFlowProps) => {
+export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, currentPeriodEnd }: UseCancellationFlowProps) => {
   const { variant, isLoading: variantLoading } = useABTesting(userId);
   
   const [cancellationData, setCancellationData] = useState<CancellationData>({
@@ -41,19 +56,37 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
     subscriptionId,
     downsellVariant: variant,
     acceptedDownsell: false,
-    currentStep: 'reason-selection'
+    currentStep: 'reason-selection',
+    foundJobWithMigrateMate: null,
+    rolesAppliedThroughMigrateMate: null,
+    companiesEmailedDirectly: null,
+    companiesInterviewedWith: null,
+    currentPeriodEnd,
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Calculate downsell pricing
-  const downsellPrice = monthlyPrice === 2500 ? 1500 : 1900; // $25→$15, $29→$19
+  const downsellPrice = monthlyPrice / 2;
 
   const updateStep = useCallback((step: CancellationStep) => {
     setCancellationData(prev => ({
       ...prev,
       currentStep: step
+    }));
+  }, []);
+
+  const setSurveyData = useCallback((surveyData: Partial<SurveyAnswers> & {
+    feedback?: string;
+    providesLawyer?: boolean;
+    visaType?: string;
+    reason?: string;
+    reasonDetail?: string;
+  }) => {
+    setCancellationData(prev => ({
+      ...prev,
+      ...surveyData,
     }));
   }, []);
 
@@ -74,26 +107,24 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
   const acceptDownsell = useCallback(async () => {
     setIsProcessing(true);
     setError(null);
-
     try {
-      setCancellationData(prev => ({
-        ...prev,
-        acceptedDownsell: true
-      }));
-
-      // TODO: Implement actual payment processing
-      console.log('Downsell accepted - redirect to payment processor');
-      
-      // For now, just log and redirect back to profile
-      setTimeout(() => {
-        setIsProcessing(false);
-        updateStep('completed');
-      }, 1000);
-    } catch {
+      await processDownsellAcceptance({
+        userId: cancellationData.userId,
+        subscriptionId: cancellationData.subscriptionId,
+        downsellVariant: cancellationData.downsellVariant,
+        reason: cancellationData.reason || 'Not specified',
+        reasonDetail: cancellationData.reasonDetail,
+        offeredDiscountPrice: downsellPrice,
+      });
+      setCancellationData(prev => ({ ...prev, acceptedDownsell: true }));
+    } catch (err) {
+      console.error('Failed to process downsell:', err);
       setError('Failed to process downsell. Please try again.');
+      throw err; // Re-throw the error to be caught by the UI
+    } finally {
       setIsProcessing(false);
     }
-  }, [updateStep]);
+  }, [cancellationData, downsellPrice]);
 
   const declineDownsell = useCallback(() => {
     setCancellationData(prev => ({
@@ -103,24 +134,38 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
     updateStep('confirmation');
   }, [updateStep]);
 
-  const confirmCancellation = useCallback(async () => {
+  const confirmCancellation = useCallback(async (data: CancellationData) => {
     setIsProcessing(true);
     setError(null);
 
     try {
-      // TODO: Implement actual database operations
-      console.log('Confirming cancellation:', cancellationData);
-      
-      // Simulate API call
-      setTimeout(() => {
-        setIsProcessing(false);
-        updateStep('completed');
-      }, 1000);
-    } catch {
-      setError('Failed to cancel subscription. Please try again.');
+      console.log('Starting cancellation process with data:', data); // Added for debugging
+      const finalData: CreateCancellationParams = {
+        ...data,
+        reason: data.reason || 'Not specified',
+        feedback: data.feedback ? sanitizeInput(data.feedback) : undefined,
+        visaType: data.visaType ? sanitizeInput(data.visaType) : undefined,
+      };
+
+      const validationErrors = validateCancellationInput(finalData);
+      if (validationErrors.length > 0) {
+        console.error('Validation errors:', validationErrors); // Added for debugging
+        throw new Error(validationErrors.join(', '));
+      }
+
+      console.log('Submitting sanitized data to service:', finalData); // Added for debugging
+      await processCancellation(finalData);
+
+      console.log('Cancellation process completed successfully.'); // Added for debugging
+      setIsProcessing(false);
+      updateStep('completed');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
+      console.error('Error in confirmCancellation:', errorMessage); // Added for debugging
+      setError(`Failed to cancel subscription: ${errorMessage}`);
       setIsProcessing(false);
     }
-  }, [cancellationData, updateStep]);
+  }, [updateStep]);
 
   const resetFlow = useCallback(() => {
     setCancellationData({
@@ -128,11 +173,16 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
       subscriptionId,
       downsellVariant: variant,
       acceptedDownsell: false,
-      currentStep: 'reason-selection'
+      currentStep: 'reason-selection',
+      foundJobWithMigrateMate: null,
+      rolesAppliedThroughMigrateMate: null,
+      companiesEmailedDirectly: null,
+      companiesInterviewedWith: null,
+      currentPeriodEnd,
     });
     setError(null);
     setIsProcessing(false);
-  }, [userId, subscriptionId, variant]);
+  }, [userId, subscriptionId, variant, currentPeriodEnd]);
 
   return {
     cancellationData,
@@ -143,6 +193,7 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice }: Us
     isProcessing,
     isLoading: variantLoading,
     error,
+    setSurveyData,
     selectReason,
     acceptDownsell,
     declineDownsell,

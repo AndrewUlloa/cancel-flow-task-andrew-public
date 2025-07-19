@@ -14,6 +14,8 @@ interface SurveyStepProps {
   onAcceptOffer: () => void;
   variant: Variant;
   onCompletionChange: (isComplete: boolean) => void;
+  monthlyPrice: number; // Price in cents
+  isOfferDisabled: boolean;
 }
 
 const optionButtonVariants = cva(
@@ -28,8 +30,11 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffer, variant, onCompletionChange }) => {
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffer, variant, onCompletionChange, monthlyPrice, isOfferDisabled }) => {
   const [showError, setShowError] = useState(false);
+
+  const originalPrice = monthlyPrice / 100;
+  const discountedPrice = originalPrice / 2;
 
   const isSurveyComplete =
     answers.rolesAppliedThroughMigrateMate !== null &&
@@ -155,23 +160,30 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
             </AnimatePresence>
             <Button
               variant="primary"
-              className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600"
+              className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
               onClick={handleAcceptOfferClick}
+              disabled={isOfferDisabled}
             >
               <div className="flex flex-row justify-center items-center gap-1 text-white">
                 <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
                 <span>|</span>
                 <div className="flex flex-row items-end gap-1">
-                  <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">$12.50</span>
+                  <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
                   <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
-                    $25
+                    ${originalPrice}
                   </span>
                 </div>
               </div>
             </Button>
-            <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
-              You won&apos;t be charged until your next billing date.
-            </p>
+            {isOfferDisabled ? (
+              <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
+                You have already claimed this offer in the current billing period.
+              </p>
+            ) : (
+              <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
+                You won&apos;t be charged until your next billing date.
+              </p>
+            )}
           </div>
         )}
         

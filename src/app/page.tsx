@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { getUserSubscription, SubscriptionRecord, reactivateSubscription, hasUserAcceptedDownsellRecently } from '@/services/cancellationService';
 
 // Components
 import Header from '@/components/profile/Header';
@@ -11,28 +12,71 @@ import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 import CancellationSurveyModal from '@/components/cancellation/CancellationSurveyModal';
 
 // Mock user data for UI display
-const mockUser = {
-  email: 'user@example.com',
-  id: '1'
-};
-
-// Mock subscription data for UI display
-const mockSubscriptionData = {
-  status: 'active',
-  isTrialSubscription: false,
-  cancelAtPeriodEnd: false,
-  currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
-  monthlyPrice: 25,
-  isUCStudent: false,
-  hasManagedAccess: false,
-  managedOrganization: null,
-  downsellAccepted: false
-};
+const users = [
+  { email: 'dylan@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440001' },
+  { email: 'mihailo@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440002' },
+  { email: 'andrew@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440003' },
+  { email: 'alex@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440004' },
+  { email: 'jessica@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440005' },
+  { email: 'chris@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440006' },
+  { email: 'samantha@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440007' },
+  { email: 'ryan@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440008' },
+  { email: 'emily@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440009' },
+  { email: 'brandon@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440010' },
+];
 
 export default function ProfilePage() {
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
+  const [subscription, setSubscription] = useState<SubscriptionRecord | null>(null);
+  const [isOfferDisabled, setIsOfferDisabled] = useState(false);
+  const [currentUser, setCurrentUser] = useState(users[2]); // Default to Andrew
+
+  useEffect(() => {
+    const fetchSubscription = async () => {
+      try {
+        const sub = await getUserSubscription(currentUser.id);
+        setSubscription(sub);
+        if (sub) {
+          const isDisabled = await hasUserAcceptedDownsellRecently(currentUser.id, sub.current_period_end);
+          setIsOfferDisabled(isDisabled);
+        }
+      } catch (error) {
+        console.error('Failed to fetch subscription:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSubscription();
+  }, [currentUser]);
+
+  const handleReactivate = async () => {
+    if (!subscription) return;
+    try {
+      await reactivateSubscription(subscription.id);
+      refreshSubscription();
+    } catch (error) {
+      console.error('Failed to reactivate subscription:', error);
+    }
+  };
+
+  const refreshSubscription = async () => {
+    setLoading(true);
+    try {
+      const sub = await getUserSubscription(currentUser.id);
+      setSubscription(sub);
+      if (sub) {
+        const isDisabled = await hasUserAcceptedDownsellRecently(currentUser.id, sub.current_period_end);
+        setIsOfferDisabled(isDisabled);
+      }
+    } catch (error) {
+      console.error('Failed to refresh subscription:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Preload images used in the cancellation modal to avoid loading delays
   useEffect(() => {
@@ -82,6 +126,7 @@ export default function ProfilePage() {
 
   const handleModalClose = () => {
     setIsCancellationModalOpen(false);
+    refreshSubscription();
   };
 
   const handleModalBack = () => {
@@ -96,6 +141,28 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12 relative">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <label htmlFor="user-switcher" className="block text-sm font-medium text-blue-800 mb-2">
+              (Dev) Switch User:
+            </label>
+            <select
+              id="user-switcher"
+              value={currentUser.id}
+              onChange={(e) => {
+                const user = users.find(u => u.id === e.target.value);
+                if (user) setCurrentUser(user);
+              }}
+              className="w-full p-2 border border-blue-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+            >
+              {users.map(user => (
+                <option key={user.id} value={user.id}>
+                  {user.email}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="bg-white shadow rounded-lg overflow-hidden">
           <Header
             onBackToJobs={handleClose}
@@ -104,8 +171,14 @@ export default function ProfilePage() {
           />
           
           <ProfileCard
-            email={mockUser.email}
-            subscriptionData={mockSubscriptionData}
+            email={currentUser.email}
+            subscriptionData={{
+              status: subscription?.status || 'inactive',
+              isTrialSubscription: false,
+              cancelAtPeriodEnd: subscription?.status === 'pending_cancellation',
+              currentPeriodEnd: subscription?.current_period_end,
+              monthlyPrice: subscription?.monthly_price || 0,
+            }}
           />
           
           <ContactSupport
@@ -116,17 +189,36 @@ export default function ProfilePage() {
             onUpdatePaymentMethod={handleUpdatePaymentMethod}
             onViewBillingHistory={handleViewBillingHistory}
             onCancelSubscription={handleCancelSubscription}
+            isSubscriptionActive={subscription?.status === 'active'}
+            isCancelled={subscription?.status === 'pending_cancellation'}
           />
+
+          {process.env.NODE_ENV === 'development' && subscription && subscription.status !== 'active' && (
+            <div className="px-6 py-4">
+              <button
+                onClick={handleReactivate}
+                className="w-full bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 transition-colors"
+              >
+                (Dev) Reset Subscription to Active
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Cancellation Survey Modal */}
-      <CancellationSurveyModal
-        isOpen={isCancellationModalOpen}
-        onClose={handleModalClose}
-        onBack={handleModalBack}
-        userId={mockUser.id}
-      />
+      {subscription && (
+        <CancellationSurveyModal
+          isOpen={isCancellationModalOpen}
+          onClose={handleModalClose}
+          onBack={handleModalBack}
+          userId={currentUser.id}
+          subscriptionId={subscription.id}
+          monthlyPrice={subscription.monthly_price}
+          currentPeriodEnd={subscription.current_period_end}
+          isOfferDisabled={isOfferDisabled}
+        />
+      )}
     </div>
   );
 }

@@ -3,9 +3,14 @@ import Button from '@/components/ui/Button';
 
 interface KeepSubscriptionStepProps {
   onAcceptOffer: () => void;
+  monthlyPrice: number; // Price in cents
+  isOfferDisabled: boolean;
 }
 
-const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOffer }) => {
+const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOffer, monthlyPrice, isOfferDisabled }) => {
+  const originalPrice = monthlyPrice / 100;
+  const discountedPrice = originalPrice / 2;
+
   return (
     <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
       {/* Text Section */}
@@ -26,24 +31,31 @@ const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOff
             </h3>
             <div className="flex items-center justify-center gap-1">
               <p className="text-[24px] font-semibold text-[#9a6fff] tracking-[-1.2px]">
-                $12.50<span className="text-[20px]">/month</span>
+                ${discountedPrice.toFixed(2)}<span className="text-[20px]">/month</span>
               </p>
               <p className="text-[16px] text-[#62605c] tracking-[-0.8px] line-through font-normal">
-                $25 /month
+                ${originalPrice} /month
               </p>
             </div>
           </div>
           <div className="space-y-1">
             <Button
               variant="primary"
-              className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] bg-[#4abf71] hover:bg-green-600"
+              className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
               onClick={onAcceptOffer}
+              disabled={isOfferDisabled}
             >
               Get 50% off
             </Button>
-            <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
-              You won&apos;t be charged until your next billing date.
-            </p>
+            {isOfferDisabled ? (
+              <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
+                You have already claimed this offer in the current billing period.
+              </p>
+            ) : (
+              <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
+                You won&apos;t be charged until your next billing date.
+              </p>
+            )}
           </div>
         </div>
 
