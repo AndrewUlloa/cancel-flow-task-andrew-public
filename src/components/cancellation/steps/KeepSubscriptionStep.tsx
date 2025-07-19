@@ -8,30 +8,14 @@ interface KeepSubscriptionStepProps {
 
 const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOffer }) => {
   return (
-    <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
-      {/* Mobile Hero Image */}
-      <div className="w-full sm:hidden">
-        <div className="relative w-full h-[122px] rounded-lg overflow-hidden">
-          <Image
-            src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
-            alt="Empire State Building"
-            fill
-            sizes="100vw"
-            className="object-cover"
-            priority
-            unoptimized
-          />
-          <div className="absolute inset-0 rounded-lg border-t-2 border-white/30 shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)]" />
-          <div className="absolute inset-0 shadow-[0px_-6px_4px_0px_inset_rgba(0,0,0,0.5)] rounded-lg" />
-        </div>
-      </div>
-
+    <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
       {/* Text Section */}
-      <div className="w-full min-w-0 space-y-5">
-        <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
+      <div className="w-full min-w-0 space-y-4">
+        <h1 className="text-[24px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-1.2px]">
           We built this to help you land the job, this makes it a little easier.
         </h1>
-        <h2 className="text-[22px] sm:text-[24px] font-semibold text-[#62605c] leading-normal sm:leading-[36px] tracking-[-0.03em] sm:tracking-[-1.2px]">
+        {/* Subheading only displayed on desktop for better focus on offer card on mobile */}
+        <h2 className="hidden sm:block text-[24px] font-semibold text-[#62605c] leading-[36px] tracking-[-1.2px]">
           We’ve been there and we’re here to help you.
         </h2>
 
