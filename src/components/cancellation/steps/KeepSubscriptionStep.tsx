@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from 'next/image';
 import Button from '@/components/ui/Button';
 
 interface KeepSubscriptionStepProps {
@@ -21,15 +20,15 @@ const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOff
 
         {/* Offer Card */}
         <div className="bg-[#ebe1fe] relative rounded-xl p-3 space-y-4 border border-[#9a6fff]">
-          <div className="text-center">
-            <h3 className="text-[28px] font-semibold text-[#41403d] tracking-[-1.4px]">
+          <div className="flex flex-col items-center justify-center gap-2">
+            <h3 className="text-center text-[28px] font-semibold text-[#41403d] tracking-[-1.4px]">
               Here’s <span className="underline">50% off</span> until you find a job.
             </h3>
-            <div className="flex items-end justify-center gap-2.5">
+            <div className="flex items-center justify-center gap-1">
               <p className="text-[24px] font-semibold text-[#9a6fff] tracking-[-1.2px]">
                 $12.50<span className="text-[20px]">/month</span>
               </p>
-              <p className="text-[16px] text-[#62605c] tracking-[-0.8px] line-through">
+              <p className="text-[16px] text-[#62605c] tracking-[-0.8px] line-through font-normal">
                 $25 /month
               </p>
             </div>
@@ -43,7 +42,7 @@ const KeepSubscriptionStep: React.FC<KeepSubscriptionStepProps> = ({ onAcceptOff
               Get 50% off
             </Button>
             <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
-              You won't be charged until your next billing date.
+              You won&apos;t be charged until your next billing date.
             </p>
           </div>
         </div>

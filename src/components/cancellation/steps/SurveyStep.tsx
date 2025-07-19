@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { SurveyAnswers } from '../CancellationSurveyModal';
+import { Variant } from '@/hooks/useABTesting';
+import Button from '@/components/ui/Button';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' | '5+';
 
 interface SurveyStepProps {
   answers: SurveyAnswers;
   onAnswer: (key: keyof SurveyAnswers, value: SurveyOption) => void;
-  /** Indicates whether the user has found a job (selected in InitialStep). Determines conditional rendering of Q1 */
-  hasFoundJob: boolean | null;
+  onAcceptOffer: () => void;
+  variant: Variant;
+  onCompletionChange: (isComplete: boolean) => void;
 }
 
 const optionButtonVariants = cva(
@@ -24,7 +28,34 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob }) => {
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffer, variant, onCompletionChange }) => {
+  const [showError, setShowError] = useState(false);
+
+  const isSurveyComplete =
+    answers.rolesAppliedThroughMigrateMate !== null &&
+    answers.companiesEmailedDirectly !== null &&
+    answers.companiesInterviewedWith !== null;
+
+  useEffect(() => {
+    onCompletionChange(isSurveyComplete);
+  }, [isSurveyComplete, onCompletionChange]);
+
+  const handleAcceptOfferClick = () => {
+    if (isSurveyComplete) {
+      setShowError(false);
+      onAcceptOffer();
+    } else {
+      setShowError(true);
+    }
+  };
+
+  const handleAnswerClick = (key: keyof SurveyAnswers, value: SurveyOption) => {
+    if (showError) {
+      setShowError(false);
+    }
+    onAnswer(key, value);
+  };
+
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
@@ -35,9 +66,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob 
         {/* Header */}
         <div>
           <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
-            {hasFoundJob
-              ? 'Congrats on the new role! 🎉'
-              : "Let's get you closer to your next role! 🚀"}
+            Help us understand how you were using Migrate Mate.
           </h1>
         </div>
 
@@ -46,43 +75,16 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob 
 
         {/* Questions */}
         <div className="space-y-6 sm:space-y-9">
-          {/* Question 1 – Only relevant if the user HAS found a job */}
-          {hasFoundJob && (
-            <div className="space-y-3 sm:space-y-4">
-              <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
-                Did you find this job with MigrateMate?*
-              </h3>
-              <div className="flex gap-2 h-[30px]">
-                <button
-                  onClick={() => onAnswer('foundJobWithMigrateMate', 'yes')}
-                  className={cn(optionButtonVariants({
-                    selected: answers.foundJobWithMigrateMate === 'yes'
-                  }), 'rounded-[4px] h-[30px] px-6')}
-                >
-                  Yes
-                </button>
-                <button
-                  onClick={() => onAnswer('foundJobWithMigrateMate', 'no')}
-                  className={cn(optionButtonVariants({
-                    selected: answers.foundJobWithMigrateMate === 'no'
-                  }), 'rounded-[4px] h-[30px] px-6')}
-                >
-                  No
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* Question 2 */}
           <div className="space-y-3 sm:space-y-4">
-            <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
+            <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
               How many roles did you <span className="underline">apply</span> for through Migrate Mate?*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-5', '6-20', '20+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('rolesAppliedThroughMigrateMate', option as SurveyOption)}
+                  onClick={() => handleAnswerClick('rolesAppliedThroughMigrateMate', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.rolesAppliedThroughMigrateMate === option
                   }), 'rounded-[4px] h-[30px] px-6')}
@@ -95,14 +97,14 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob 
 
           {/* Question 3 */}
           <div className="space-y-3 sm:space-y-4">
-            <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
+            <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
               How many companies did you <span className="underline">email</span> directly?*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-5', '6-20', '20+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('companiesEmailedDirectly', option as SurveyOption)}
+                  onClick={() => handleAnswerClick('companiesEmailedDirectly', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.companiesEmailedDirectly === option
                   }), 'rounded-[4px] h-[30px] px-6')}
@@ -115,14 +117,14 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob 
 
           {/* Question 4 */}
           <div className="space-y-3 sm:space-y-4">
-            <h3 className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.6px] sm:tracking-[-0.05em] leading-[21px]">
+            <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
               How many different companies did you <span className="underline">interview</span> with?*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-2', '3-5', '5+'].map((option) => (
                 <button
                   key={option}
-                  onClick={() => onAnswer('companiesInterviewedWith', option as SurveyOption)}
+                  onClick={() => handleAnswerClick('companiesInterviewedWith', option as SurveyOption)}
                   className={cn(optionButtonVariants({
                     selected: answers.companiesInterviewedWith === option
                   }), 'rounded-[4px] h-[30px] px-6')}
@@ -134,6 +136,45 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, hasFoundJob 
           </div>
         </div>
 
+        {variant === 'B' && (
+          <div className="space-y-2">
+            <AnimatePresence>
+              {showError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="text-red-600 text-xs text-center p-2 rounded-md bg-red-100 border border-red-300"
+                >
+                  Mind letting us know why you’re cancelling?
+                  <br />
+                  It helps us understand your experience and improve the platform.*
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <Button
+              variant="primary"
+              className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600"
+              onClick={handleAcceptOfferClick}
+            >
+              <div className="flex flex-row justify-center items-center gap-1 text-white">
+                <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
+                <span>|</span>
+                <div className="flex flex-row items-end gap-1">
+                  <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">$12.50</span>
+                  <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
+                    $25
+                  </span>
+                </div>
+              </div>
+            </Button>
+            <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
+              You won&apos;t be charged until your next billing date.
+            </p>
+          </div>
+        )}
+        
         {/* Desktop Divider */}
         <div className="hidden sm:block w-full h-px bg-[#e6e6e6]" />
       </div>

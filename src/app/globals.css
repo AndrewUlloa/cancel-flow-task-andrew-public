@@ -13,6 +13,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
+  --Theme-Danger: #DC2626;
 }
 
 /* Tailwind font family utilities */

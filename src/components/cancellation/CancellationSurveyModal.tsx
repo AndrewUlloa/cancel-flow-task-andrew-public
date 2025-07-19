@@ -79,6 +79,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
   const [visaType, setVisaType] = useState('');
   const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
+  const [isSurveyStepComplete, setIsSurveyStepComplete] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -196,7 +197,24 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }, 800);
   };
 
-  const stepNumber = view === 'survey' || view === 'keep-subscription' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
+  const stepNumber =
+    variant === 'B'
+      ? view === 'keep-subscription'
+        ? 1
+        : view === 'survey'
+          ? 2
+          : view === 'feedback'
+            ? 3
+            : view === 'visaHelp'
+              ? 4
+              : null
+      : view === 'survey'
+        ? 1
+        : view === 'feedback'
+          ? 2
+          : view === 'visaHelp'
+            ? 3
+            : null;
   const title = view === 'completion' ? "Subscription Cancelled" : "Subscription Cancellation";
 
   const handleBack = () => {
@@ -227,6 +245,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       ? 'bg-[#white] text-[#62605c] border-2 border-[#e6e6e6] hover:bg-brand-primary-hover hover:text-white hover:border-brand-primary-hover hover:border-none'
       : continueDisabled
         ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+        : isSurveyStepComplete
+        ? 'bg-[var(--Theme-Danger)] text-white hover:bg-red-700'
         : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
   );
 
@@ -289,7 +309,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 <SurveyStep
                   answers={answers}
                   onAnswer={handleAnswer}
-                  hasFoundJob={hasFoundJob}
+                  onAcceptOffer={handleAcceptOffer}
+                  variant={variant}
+                  onCompletionChange={setIsSurveyStepComplete}
                 />
               )}
               {view === 'feedback' && (
