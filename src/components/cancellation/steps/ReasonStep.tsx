@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Button from '@/components/ui/Button';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 const reasons = [
   'Too expensive',
@@ -14,18 +15,23 @@ interface ReasonStepProps {
   selectedReason: string | null;
   onReasonSelect: (reason: string) => void;
   onAcceptOffer: () => void;
-  onCompleteCancellation: () => void;
+  /**
+   * Callback to inform the parent component whether the step is complete.
+   * The parent can then enable / disable the shared Continue button.
+   */
+  onCompletionChange: (complete: boolean) => void;
 }
 
 const ReasonStep: React.FC<ReasonStepProps> = ({
   selectedReason,
   onReasonSelect,
   onAcceptOffer,
-  onCompleteCancellation,
+  onCompletionChange,
 }) => {
   const isReasonSelected = selectedReason !== null;
   const [showError, setShowError] = useState(false);
   const [detail, setDetail] = useState('');
+  const [optionsExited, setOptionsExited] = useState(false);
 
   const handleAcceptOfferClick = () => {
     if (isReasonSelected) {
@@ -40,13 +46,17 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
     if (showError) {
       setShowError(false);
     }
-    onReasonSelect(reason);
-    setDetail('');
+    if (reason !== selectedReason) {
+      // Only reset animation state if the user picked a different option
+      setOptionsExited(false);
+      setDetail('');
+      onReasonSelect(reason);
+    }
   };
 
   // Mapping from reason to placeholder / label text
   const reasonPlaceholders: Record<string, { label: string; type: 'text' | 'number' }> = {
-    'Too expensive': { label: 'What would be the maximum you would be willing to pay?*', type: 'number' },
+    'Too expensive': { label: 'How much would you be willing to pay? USD*', type: 'number' },
     'Platform not helpful': { label: 'What can we change to make the platform more helpful?*', type: 'text' },
     'Not enough relevant jobs': { label: 'In which way can we make the jobs more relevant?*', type: 'text' },
     'Decided not to move': { label: 'What changed for you to decide to not move?*', type: 'text' },
@@ -54,6 +64,21 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
   };
 
   const selectedConfig = selectedReason ? reasonPlaceholders[selectedReason] : null;
+
+  // Character count for text reasons (same threshold 25 chars)
+  const charCount = detail.trim().length;
+  const isDetailComplete =
+    (selectedConfig && selectedConfig.type === 'number')
+      ? detail.trim().length > 0 // Any numeric value provided satisfies completion
+      : charCount >= 25;
+
+  // Inform parent whenever completion state changes
+  React.useEffect(() => {
+    const isStepComplete = isReasonSelected && isDetailComplete;
+    onCompletionChange(isStepComplete);
+  }, [isReasonSelected, isDetailComplete, onCompletionChange]);
+
+  const progress = selectedConfig && selectedConfig.type === 'text' ? Math.min((charCount / 25) * 100, 100) : 0;
 
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
@@ -73,48 +98,37 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
         <div className="w-full h-px bg-[#e6e6e6] sm:hidden" />
 
         {/* Reason Options */}
-        <div className="space-y-4">
-          {reasons.map(reason => (
+        <AnimatePresence initial={false} onExitComplete={() => setOptionsExited(true)}>
+          {(selectedReason ? [selectedReason] : reasons).map((reason) => (
             <motion.div
               key={reason}
               layout
-              whileTap={{ scale: 0.97 }}
-              initial={false}
-              animate={{
-                backgroundColor: selectedReason === reason ? '#f6f6f6' : 'rgba(0,0,0,0)',
-              }}
-              transition={{ type: 'tween', duration: 0.15 }}
-              className="flex items-center gap-3 cursor-pointer p-2 -mx-2 rounded-md"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-2 -mx-2 rounded-md transition-colors"
               onClick={() => handleReasonSelect(reason)}
             >
-              <motion.div
-                className="flex items-center justify-center size-5 border-2 rounded-full border-[#b5b3af]"
-                animate={{ borderColor: selectedReason === reason ? '#8952fc' : '#b5b3af' }}
-                transition={{ duration: 0.2 }}
-              >
-                {selectedReason === reason && (
-                  <motion.div
-                    layoutId="reason-radio-dot"
-                    className="size-2.5 bg-[#8952fc] rounded-full"
-                  />
-                )}
-              </motion.div>
+              <div className="flex items-center justify-center size-5 border-2 rounded-full border-[#b5b3af] transition-colors">
+                {selectedReason === reason && <div className="size-2.5 bg-[#8952fc] rounded-full" />}
+              </div>
               <span className="text-[#62605c] text-[16px] font-medium tracking-[-0.8px]">
                 {reason}
               </span>
             </motion.div>
           ))}
-        </div>
+        </AnimatePresence>
 
         {/* Detail Input that appears after reason selection */}
         <AnimatePresence>
-          {selectedConfig && (
+          {selectedConfig && optionsExited && (
             <motion.div
               key="detail-input"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
               className="space-y-2"
             >
               {selectedConfig.type === 'number' ? (
@@ -140,7 +154,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                   </label>
                 </div>
               ) : (
-                <div className="relative w-full">
+                <div className="relative w-full space-y-2">
                   <textarea
                     id="detail-text"
                     rows={4}
@@ -158,6 +172,34 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                   >
                     {selectedConfig.label}
                   </label>
+                  {/* Character counter with progress bar */}
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="flex-1">
+                      <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className={cn(
+                            'h-1.5 rounded-full transition-all duration-300 ease-out',
+                            isDetailComplete ? 'bg-[#4ABF71]' : 'bg-[#8952fc]'
+                          )}
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div
+                      className={cn(
+                        'ml-3 text-[12px] select-none transition-colors duration-200',
+                        charCount === 0 ? 'text-gray-400' :
+                        charCount < 10 ? 'text-gray-500' :
+                        charCount < 25 ? 'text-[#8952fc]' : 'text-[#4ABF71]'
+                      )}
+                    >
+                      {charCount < 25 ? (
+                        <span>{charCount}/25 characters</span>
+                      ) : (
+                        <span>✓ {charCount} characters</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </motion.div>
@@ -194,13 +236,6 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                 </span>
               </div>
             </div>
-          </Button>
-          <Button
-            onClick={onCompleteCancellation}
-            disabled={!isReasonSelected}
-            className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] bg-[#e6e6e6] text-[#b5b3af] hover:bg-gray-300 disabled:bg-[#e6e6e6] disabled:text-[#b5b3af] disabled:cursor-not-allowed"
-          >
-            Complete cancellation
           </Button>
         </div>
 

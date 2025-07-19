@@ -47,7 +47,7 @@ interface ModalLayoutProps {
   title: string;
   stepNumber: number | null;
   children: ReactNode;
-  view: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason';
+  view: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation';
   isComplete?: boolean;
 }
 
@@ -124,7 +124,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             {/* Header */}
             <div className='relative flex items-center justify-center px-0 py-[18px] h-[60px] border-b border-[#e6e6e6]'>
               <AnimatePresence>
-                {view !== 'initial' && !isComplete && onBack && (
+                {view !== 'initial' && !isComplete && onBack && view !== 'discount-confirmation' && (
                   <motion.button
                     layout
                     initial={{ opacity: 0, x: -20 }}
@@ -148,11 +148,23 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                 transition={{ duration, ease: 'easeOut' }}
                 className='flex flex-col items-center sm:hidden'
               >
-                <motion.h2 layout="position" className='text-[14px] font-semibold text-[#41403d]'>
-                  {title}
-                </motion.h2>
+                <div className='relative'>
+                  <AnimatePresence mode="wait"> {/* This is the animation for the header */}
+                    <motion.h2 
+                      key={view === 'discount-confirmation' ? 'subscription-continued' : 'subscription-cancellation'}
+                      layout="position" 
+                      className='text-[14px] font-semibold text-[#41403d]'
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                    >
+                      {view === 'discount-confirmation' ? 'Subscription Continued' : title}
+                    </motion.h2>
+                  </AnimatePresence>
+                </div>
                 <AnimatePresence>
-                  {stepNumber !== null && (
+                  {stepNumber !== null && view !== 'discount-confirmation' && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -197,10 +209,23 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
 
               {/* Desktop Header */}
               <div className='hidden sm:flex w-full items-center justify-center'>
-                <h2 className='text-[16px] font-semibold text-[#41403d]'>{title}</h2>
+                <div className='relative'>
+                  <AnimatePresence mode="wait">
+                    <motion.h2 
+                      key={view === 'discount-confirmation' ? 'subscription-continued' : 'subscription-cancellation'}
+                      className='text-[16px] font-semibold text-[#41403d]'
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                    >
+                      {view === 'discount-confirmation' ? 'Subscription Continued' : title}
+                    </motion.h2>
+                  </AnimatePresence>
+                </div>
                 <div className='absolute right-16'>
                   <AnimatePresence>
-                    {stepNumber !== null && (
+                    {stepNumber !== null && view !== 'discount-confirmation' && (
                       <motion.div
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
