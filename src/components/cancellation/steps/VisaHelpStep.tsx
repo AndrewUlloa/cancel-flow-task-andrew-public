@@ -75,7 +75,7 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
-      <div className="w-full min-w-0 space-y-6 pb-16 sm:pb-0">
+      <div className="w-full min-w-0 space-y-6 sm:pb-0">
         {/* Heading */}
         <div className="text-[24px] sm:text-[36px] leading-36 tracking-tight text-warm-gray-800 font-semibold">
           <p>You landed the job!</p>
@@ -134,19 +134,16 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
           </div>
 
           {/* Conditional Follow-up Section */}
-          <div className="relative min-h-[184px]"> {/* Reserve space to prevent layout shift */}
-            <AnimatePresence mode="wait">
-              {providesLawyer !== null && (
-                <motion.div
-                  key={String(providesLawyer)}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  variants={followUpVariants}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  className="space-y-4 pt-2 absolute inset-0"
-                  layout="position"
-                >
+          <AnimatePresence mode="wait" initial={false}>
+            {providesLawyer !== null && (
+              <motion.div
+                key={String(providesLawyer)}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="space-y-4 pt-2 overflow-hidden"
+              >
                   <p className="text-[20px] font-medium text-warm-gray-800">
                     {introText}
                   </p>
@@ -169,13 +166,25 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
                       Enter Visa Type*
                     </label>
                   </div>
-                  {visaError && (
-                    <p className="text-red-600 text-[12px]" role="alert">{visaError}</p>
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {visaError && (
+                      <motion.div
+                        key="visa-error-wrapper"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <p className="text-red-600 text-[12px]" role="alert">
+                          {visaError}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
         </div>
 
         {/* Desktop Right Image placeholder for consistency (unused) */}
