@@ -37,6 +37,15 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
   const [detail, setDetail] = useState('');
   const [optionsExited, setOptionsExited] = useState(false);
 
+  // Reset local state when selectedReason is cleared from outside (e.g., navigation back)
+  React.useEffect(() => {
+    if (selectedReason === null) {
+      setDetail('');
+      setOptionsExited(false);
+      setShowError(false);
+    }
+  }, [selectedReason]);
+
   const originalPrice = monthlyPrice / 100;
   const discountedPrice = originalPrice / 2;
 

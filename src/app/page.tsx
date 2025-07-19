@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getUserSubscription, SubscriptionRecord, reactivateSubscription, hasUserAcceptedDownsellRecently } from '@/services/cancellationService';
+import { getUserSubscription, SubscriptionRecord, reactivateSubscription, hasUserAcceptedDownsellRecently, getDaysUntilAccessEnds } from '@/services/cancellationService';
 
 // Components
 import Header from '@/components/profile/Header';
@@ -32,6 +32,7 @@ export default function ProfilePage() {
   const [subscription, setSubscription] = useState<SubscriptionRecord | null>(null);
   const [isOfferDisabled, setIsOfferDisabled] = useState(false);
   const [currentUser, setCurrentUser] = useState(users[2]); // Default to Andrew
+  const [isReactivating, setIsReactivating] = useState(false);
 
   useEffect(() => {
     const fetchSubscription = async () => {
@@ -53,12 +54,18 @@ export default function ProfilePage() {
   }, [currentUser]);
 
   const handleReactivate = async () => {
-    if (!subscription) return;
+    if (!subscription || isReactivating) return;
+    
+    setIsReactivating(true);
     try {
       await reactivateSubscription(subscription.id);
-      refreshSubscription();
+      await refreshSubscription();
+      console.log('Subscription reactivated successfully');
     } catch (error) {
       console.error('Failed to reactivate subscription:', error);
+      // You could add a toast notification here for better UX
+    } finally {
+      setIsReactivating(false);
     }
   };
 
@@ -77,6 +84,11 @@ export default function ProfilePage() {
       setLoading(false);
     }
   };
+
+  // Calculate days remaining for cancelled subscriptions
+  const daysRemaining = subscription?.status === 'pending_cancellation' && subscription.current_period_end 
+    ? getDaysUntilAccessEnds(subscription.current_period_end)
+    : undefined;
 
   // Preload images used in the cancellation modal to avoid loading delays
   useEffect(() => {
@@ -179,6 +191,9 @@ export default function ProfilePage() {
               currentPeriodEnd: subscription?.current_period_end,
               monthlyPrice: subscription?.monthly_price || 0,
             }}
+            onReactivate={isReactivating ? undefined : handleReactivate}
+            daysRemaining={daysRemaining}
+            isReactivating={isReactivating}
           />
           
           <ContactSupport
@@ -197,9 +212,10 @@ export default function ProfilePage() {
             <div className="px-6 py-4">
               <button
                 onClick={handleReactivate}
-                className="w-full bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 transition-colors"
+                disabled={isReactivating}
+                className="w-full bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 disabled:bg-yellow-300 disabled:cursor-not-allowed transition-colors"
               >
-                (Dev) Reset Subscription to Active
+                {isReactivating ? 'Reactivating...' : '(Dev) Reset Subscription to Active'}
               </button>
             </div>
           )}

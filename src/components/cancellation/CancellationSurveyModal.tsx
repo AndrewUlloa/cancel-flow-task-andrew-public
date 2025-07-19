@@ -241,7 +241,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     } else if (view === 'keep-subscription') {
       changeView('initial');
     } else if (view === 'reason') {
+      // Reset both local state and cancellation flow data when going back from reason step
       setCancellationReason(null);
+      setSurveyData({ reason: undefined, reasonDetail: undefined });
       changeView('survey');
     } else if (view === 'feedback') {
       if (variant === 'B') {

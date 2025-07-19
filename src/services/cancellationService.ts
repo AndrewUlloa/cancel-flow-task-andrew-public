@@ -244,10 +244,22 @@ export const hasUserAcceptedDownsellRecently = async (userId: string, currentPer
   return data && data.length > 0;
 };
 
+/**
+ * Calculates days remaining until subscription access ends (grace period).
+ * Used for showing urgency in reactivation UI.
+ */
+export const getDaysUntilAccessEnds = (currentPeriodEnd: string): number => {
+  const endDate = new Date(currentPeriodEnd);
+  const today = new Date();
+  const diffTime = endDate.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return Math.max(0, diffDays); // Don't return negative days
+};
 
 /**
- * Reactivates a subscription by setting its status to 'active'.
- * This is intended for development and testing purposes.
+ * Reactivates a subscription that was cancelled but still within the grace period.
+ * This allows users to restore their subscription with the same pricing and billing date.
+ * Best practice: Only allow reactivation before current_period_end to maintain original billing cycle.
  */
 export const reactivateSubscription = async (subscriptionId: string): Promise<SubscriptionRecord> => {
   const { data, error } = await supabase
@@ -257,6 +269,7 @@ export const reactivateSubscription = async (subscriptionId: string): Promise<Su
       updated_at: new Date().toISOString()
     })
     .eq('id', subscriptionId)
+    .eq('status', 'pending_cancellation') // Only allow reactivation of pending cancellations
     .select()
     .single();
 
