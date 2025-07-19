@@ -13,7 +13,7 @@ const CompletionStep: React.FC<{ providesLawyer: boolean | null; }> = ({ provide
       <div className="w-full min-w-0 space-y-6">
         {/* Heading */}
         <div className="text-[24px] sm:text-[36px] leading-36 tracking-tight text-warm-gray-800 font-semibold">
-          <p>Your cancellation's all sorted, mate, no more charges.</p>
+          <p>Your cancellation&apos;s all sorted, mate, no more charges.</p>
         </div>
 
         {/* Message Body */}
@@ -29,18 +29,18 @@ const CompletionStep: React.FC<{ providesLawyer: boolean | null; }> = ({ provide
             </div>
             <div>
               <p className="font-semibold text-warm-gray-800">Mihailo Bozic</p>
-              <p className="text-sm text-warm-gray-700">{'<mihailo@migratemate.co>'}</p>
+              <p className="text-sm text-warm-gray-700">{`<mihailo@migratemate.co>`}</p>
             </div>
           </div>
           <div className="pl-15 text-warm-gray-700">
             <p className="font-semibold">
-              I'll be reaching out soon to help with the visa side of things.
+              I&apos;ll be reaching out soon to help with the visa side of things.
             </p>
             <p>
-              We've got your back, whether it's questions, paperwork, or just figuring out your options.
+              We&apos;ve got your back, whether it&apos;s questions, paperwork, or just figuring out your options.
             </p>
             <p>
-              Keep an eye on your inbox, I'll be in touch{' '}
+              Keep an eye on your inbox, I&apos;ll be in touch{' '}
               <span className="underline">shortly</span>.
             </p>
           </div>

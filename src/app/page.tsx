@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 // Components
 import Header from '@/components/profile/Header';
@@ -33,6 +33,23 @@ export default function ProfilePage() {
   const [loading] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
+
+  // Preload images used in the cancellation modal to avoid loading delays
+  useEffect(() => {
+    const imageUrl = 'https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg';
+    
+    // Create a new Image object to preload the image
+    const img = new Image();
+    img.src = imageUrl;
+    
+    // Optional: Handle load success/error
+    img.onload = () => {
+      console.log('Modal image preloaded successfully');
+    };
+    img.onerror = () => {
+      console.warn('Failed to preload modal image');
+    };
+  }, []);
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
