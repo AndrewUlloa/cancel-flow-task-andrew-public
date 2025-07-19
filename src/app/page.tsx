@@ -125,6 +125,7 @@ export default function ProfilePage() {
         isOpen={isCancellationModalOpen}
         onClose={handleModalClose}
         onBack={handleModalBack}
+        userId={mockUser.id}
       />
     </div>
   );

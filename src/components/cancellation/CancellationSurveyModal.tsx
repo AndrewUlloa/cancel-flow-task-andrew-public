@@ -3,12 +3,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ModalLayout from './layouts/ModalLayout';
 import InitialStep from './steps/InitialStep';
 import SurveyStep from './steps/SurveyStep';
+import KeepSubscriptionStep from './steps/KeepSubscriptionStep';
 import FeedbackStep from './steps/FeedbackStep';
 import VisaHelpStep from './steps/VisaHelpStep';
 import CompletionStep from './steps/CompletionStep';
 import SharedImage from './SharedImage';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { useABTesting } from '@/hooks/useABTesting';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -22,6 +24,7 @@ interface CancellationSurveyModalProps {
   onClose: () => void;
   onBack: () => void;
   onContinue?: (answers: SurveyAnswers) => void;
+  userId: string;
 }
 
 const stepVariants = {
@@ -44,6 +47,7 @@ const stepVariants = {
 
 const stepOrder = {
   initial: 0,
+  'keep-subscription': 1,
   survey: 1,
   feedback: 2,
   visaHelp: 3,
@@ -56,8 +60,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
   onClose,
   onBack,
-  onContinue
+  onContinue,
+  userId,
 }) => {
+  const { variant } = useABTesting(userId);
   const [answers, setAnswers] = useState<SurveyAnswers>({
     foundJobWithMigrateMate: null,
     rolesAppliedThroughMigrateMate: null,
@@ -66,7 +72,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   });
   // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
   const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
-  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion'>('initial');
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
   const [feedback, setFeedback] = useState('');
@@ -86,14 +92,21 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       setIsInitialRender(true);
       setProvidesLawyer(null);
       setHasFoundJob(null);
+      setFeedback('');
+      setVisaType('');
+      setShowCompletionHighlight(false);
     }
   }, [isOpen]);
 
-  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion') => {
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription') => {
     if (isInitialRender) {
       setIsInitialRender(false);
     }
-    setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
+    if ((view === 'keep-subscription' && newView === 'survey') || (view === 'survey' && newView === 'keep-subscription')) {
+      setDirection(1);
+    } else {
+      setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
+    }
     setView(newView);
   };
 
@@ -152,7 +165,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   };
 
   const handleContinue = () => {
-    if (view === 'survey') {
+    if (view === 'keep-subscription') {
+      changeView('survey');
+    } else if (view === 'survey') {
       changeView('feedback');
     } else if (view === 'feedback') {
       changeView('visaHelp');
@@ -173,11 +188,25 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     onClose();
   };
 
-  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
+  const handleAcceptOffer = () => {
+    setShowCompletionHighlight(true);
+    setTimeout(() => {
+      changeView('completion');
+      setShowCompletionHighlight(false);
+    }, 800);
+  };
+
+  const stepNumber = view === 'survey' || view === 'keep-subscription' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
   const title = view === 'completion' ? "Subscription Cancelled" : "Subscription Cancellation";
 
   const handleBack = () => {
     if (view === 'survey') {
+      if (variant === 'B') {
+        changeView('keep-subscription');
+      } else {
+        changeView('initial');
+      }
+    } else if (view === 'keep-subscription') {
       changeView('initial');
     } else if (view === 'feedback') {
       changeView('survey');
@@ -189,6 +218,17 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   };
 
   const isComplete = view === 'completion';
+
+  // Determine CTA button classes for shared button
+  const baseBtn = 'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]';
+  const buttonClasses = cn(
+    baseBtn,
+    view === 'keep-subscription'
+      ? 'bg-[#white] text-[#62605c] border-2 border-[#e6e6e6] hover:bg-brand-primary-hover hover:text-white hover:border-brand-primary-hover hover:border-none'
+      : continueDisabled
+        ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+        : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
+  );
 
   return (
     <ModalLayout
@@ -233,8 +273,17 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                       foundJobWithMigrateMate: null
                     }));
                   }
-                  changeView('survey');
+                  if (variant === 'B') {
+                    changeView('keep-subscription');
+                  } else {
+                    changeView('survey');
+                  }
                 }} />
+              )}
+              {view === 'keep-subscription' && (
+                <KeepSubscriptionStep
+                  onAcceptOffer={handleAcceptOffer}
+                />
               )}
               {view === 'survey' && (
                 <SurveyStep
@@ -275,14 +324,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             <Button
               onClick={view === 'completion' ? handleFinish : handleContinue}
               disabled={continueDisabled}
-              className={cn(
-                'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-                continueDisabled
-                  ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
-                  : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
-              )}
+              className={buttonClasses}
             >
-              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : view === 'keep-subscription' ? 'No thanks' : 'Continue'}
             </Button>
           </div>
 
@@ -292,14 +336,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               <Button
                 onClick={view === 'completion' ? handleFinish : handleContinue}
                 disabled={continueDisabled}
-                className={cn(
-                  'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-                  continueDisabled
-                    ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
-                    : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
-                )}
+                className={buttonClasses}
               >
-                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : view === 'keep-subscription' ? 'No thanks' : 'Continue'}
               </Button>
             </div>
           </div>
