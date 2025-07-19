@@ -7,6 +7,10 @@ interface FeedbackStepProps {
 }
 
 const FeedbackStep: React.FC<FeedbackStepProps> = ({ feedback, setFeedback }) => {
+  // Calculate character count excluding leading/trailing spaces
+  const charCount = feedback.trim().length;
+  const isComplete = charCount >= 25;
+  const progress = Math.min((charCount / 25) * 100, 100);
 
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
@@ -28,6 +32,7 @@ const FeedbackStep: React.FC<FeedbackStepProps> = ({ feedback, setFeedback }) =>
             className="peer w-full h-[150px] border border-[#62605c] rounded-lg px-3 pt-3 pb-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#8952fc] text-warm-gray-800 placeholder-transparent placeholder-warm-gray-700 transition-all duration-300 ease-out peer-focus:pt-6 peer-not-placeholder-shown:pt-6"
             maxLength={500}
             placeholder=" "
+            aria-describedby="feedback-counter"
           />
           {/* Floating Label */}
           <label
@@ -41,12 +46,35 @@ const FeedbackStep: React.FC<FeedbackStepProps> = ({ feedback, setFeedback }) =>
           </label>
         </div>
 
-        {/* Character counter below textarea */}
-        <div className={cn(
-          'mt-1 text-right text-[12px] select-none',
-          feedback.length < 25 ? 'text-warm-gray-700' : 'text-brand-primary'
-        )}>
-          Min 25 characters ({feedback.length}/25)
+        {/* Enhanced Character counter with progress visualization */}
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex-1">
+            <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+              <div 
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300 ease-out",
+                  isComplete ? "bg-[#4ABF71]" : "bg-[#8952fc]"
+                )}
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+          <div 
+            id="feedback-counter"
+            className={cn(
+              'ml-3 text-[12px] select-none transition-colors duration-200',
+              charCount === 0 ? 'text-gray-400' :
+              charCount < 10 ? 'text-gray-500' :
+              charCount < 25 ? 'text-[#8952fc]' : 'text-[#4ABF71]'
+            )}
+            aria-live="polite"
+          >
+            {charCount < 25 ? (
+              <span>{charCount}/25 characters</span>
+            ) : (
+              <span>✓ {charCount} characters</span>
+            )}
+          </div>
         </div>
 
       </div>

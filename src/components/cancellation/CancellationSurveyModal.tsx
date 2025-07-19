@@ -114,7 +114,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           .every(([_, value]) => value !== null)
       )
     : Object.values(answers).every(answer => answer !== null);
-  const isFeedbackComplete = feedback.length >= 25;
+  const isFeedbackComplete = feedback.trim().length >= 25;
   const VALID_VISA_TYPES_RAW = [
     'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
     'L-1A', 'L-1B',
