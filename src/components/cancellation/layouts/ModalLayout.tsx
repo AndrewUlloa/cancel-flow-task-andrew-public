@@ -3,6 +3,44 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+// New SVG Progress Pill Component
+const ProgressPill = ({ status }: { status: 'completed' | 'current' | 'pending' }) => {
+  const variants = {
+    pending: { width: 0 },
+    current: { width: '100%' },
+    completed: { width: '100%' },
+  };
+
+  const colors = {
+    pending: '#e6e6e6',
+    current: '#b5b3af',
+    completed: '#4ABF71',
+  };
+
+  return (
+    <svg width="24" height="8" viewBox="0 0 24 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="24" height="8" rx="4" fill="#e6e6e6" />
+      <motion.rect
+        height="8"
+        rx="4"
+        animate={{
+          width: status === 'pending' ? 0 : '100%',
+          fill: colors[status],
+        }}
+        transition={{ duration: 0.3, ease: 'linear' }}
+      />
+    </svg>
+  );
+};
+
+const getPillStatus = (pillIndex: number, currentStep: number | null): 'completed' | 'current' | 'pending' => {
+  if (!currentStep) return 'pending';
+  if (currentStep > pillIndex) return 'completed';
+  if (currentStep === pillIndex) return 'current';
+  return 'pending';
+};
+
+
 interface ModalLayoutProps {
   isOpen: boolean;
   onClose: () => void;
@@ -114,9 +152,9 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                       className='flex items-center gap-3 pt-1'
                     >
                       <div className='flex items-center gap-1'>
-                        <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 1 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
-                        <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 2 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
-                        <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 3 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                        <ProgressPill status={getPillStatus(1, stepNumber)} />
+                        <ProgressPill status={getPillStatus(2, stepNumber)} />
+                        <ProgressPill status={getPillStatus(3, stepNumber)} />
                       </div>
                       <span className='text-[12px] text-[#62605c] tracking-[-0.28px]'>
                         {`Step ${stepNumber} of 3`}
@@ -140,9 +178,9 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
                         className='flex items-center gap-3'
                       >
                         <div className='flex items-center gap-1'>
-                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 1 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
-                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 2 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
-                          <div className={cn('w-6 h-2 rounded-[50px]', stepNumber >= 3 ? 'bg-[#b5b3af]' : 'bg-[#e6e6e6]')} />
+                          <ProgressPill status={getPillStatus(1, stepNumber)} />
+                          <ProgressPill status={getPillStatus(2, stepNumber)} />
+                          <ProgressPill status={getPillStatus(3, stepNumber)} />
                         </div>
                         <span className='text-[14px] text-[#62605c] tracking-[-0.28px]'>
                           {`Step ${stepNumber} of 3`}
