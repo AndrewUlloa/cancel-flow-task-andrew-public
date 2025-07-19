@@ -69,10 +69,18 @@ const backdropVariants = {
   visible: { opacity: 1, backdropFilter: 'blur(12px)' }
 };
 
+// Layer 1 – Modal container animation (matches the provided spec)
 const modalContentVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.95 }
+  hidden: { opacity: 0, scale: 0.95, y: 10 }, // start slightly lower & smaller
+  visible: { opacity: 1, scale: 1, y: 0 },    // settle into place
+  exit: { opacity: 0, scale: 0.95, y: 10 },    // mirror enter on exit
+};
+
+// Layer 2 – Inner content animation (staggered after container)
+const innerContentVariants = {
+  hidden: { opacity: 0, y: 5 },
+  visible: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 5 },
 };
 
 const ModalLayout: React.FC<ModalLayoutProps> = ({
@@ -204,10 +212,17 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
               </button>
             </div>
 
-            {/* Content */}
-            <div className='p-3 sm:p-5'>
+            {/* Content – staggered after container */}
+            <motion.div
+              className='p-3 sm:p-5'
+              variants={innerContentVariants}
+              initial='hidden'
+              animate='visible'
+              exit='exit'
+              transition={{ duration: 0.12, ease: 'easeOut', delay: 0.06 }}
+            >
               {children}
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       )}
