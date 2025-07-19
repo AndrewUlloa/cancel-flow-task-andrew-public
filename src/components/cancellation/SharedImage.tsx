@@ -2,9 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
-interface SharedImageProps {}
-
-const SharedImage: React.FC<SharedImageProps> = () => {
+const SharedImage: React.FC = () => {
   return (
     <div
       className="hidden sm:block w-full flex-1 min-w-0"

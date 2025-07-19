@@ -11,12 +11,7 @@ interface VisaHelpStepProps {
 }
 
 const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvidesLawyer, visaType, setVisaType }) => {
-  // Animation variants for follow-up section
-  const followUpVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: { opacity: 1, scale: 1 },
-    exit: { opacity: 0, scale: 0.95 }
-  };
+  // (was: followUpVariants) removed unused constant to satisfy linter
 
   const introText = useMemo(() => {
     if (providesLawyer === true) {

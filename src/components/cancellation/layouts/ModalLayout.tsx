@@ -5,12 +5,6 @@ import { cn } from '@/lib/utils';
 
 // New SVG Progress Pill Component
 const ProgressPill = ({ status }: { status: 'completed' | 'current' | 'pending' }) => {
-  const variants = {
-    pending: { width: 0 },
-    current: { width: '100%' },
-    completed: { width: '100%' },
-  };
-
   const colors = {
     pending: '#e6e6e6',
     current: '#b5b3af',

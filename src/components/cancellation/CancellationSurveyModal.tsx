@@ -111,7 +111,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     ? (
         Object.entries(answers)
           .filter(([key]) => key !== 'foundJobWithMigrateMate')
-          .every(([_, value]) => value !== null)
+          .every(([, value]) => value !== null)
       )
     : Object.values(answers).every(answer => answer !== null);
   const isFeedbackComplete = feedback.trim().length >= 25;
