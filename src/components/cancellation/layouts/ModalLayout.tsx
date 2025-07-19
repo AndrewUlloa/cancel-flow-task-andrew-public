@@ -10,11 +10,11 @@ interface ModalLayoutProps {
   title: string;
   stepNumber: number | null;
   children: ReactNode;
-  view: 'initial' | 'survey' | 'feedback';
+  view: 'initial' | 'survey' | 'feedback' | 'visaHelp';
 }
 
 const modalVariants = cva(
-  'fixed inset-0 z-50 flex items-center justify-center min-h-screen w-screen p-0 sm:p-4',
+  'fixed inset-0 z-50 flex items-center justify-center min-h-screen w-screen p-4',
   {
     variants: {
       isOpen: {
@@ -64,7 +64,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
             className={cn(
               'relative bg-white shadow-[0px_0px_20px_0px_rgba(0,0,0,0.25)] w-full max-h-[100vh] overflow-hidden',
               'sm:rounded-[20px] sm:max-w-[1000px]',
-              'rounded-[16px] max-w-[320px] mx-auto'
+              'rounded-[16px] mx-auto'
             )}
             layout
             variants={modalContentVariants}

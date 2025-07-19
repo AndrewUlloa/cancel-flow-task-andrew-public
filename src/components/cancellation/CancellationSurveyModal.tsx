@@ -4,6 +4,7 @@ import ModalLayout from './layouts/ModalLayout';
 import InitialStep from './steps/InitialStep';
 import SurveyStep from './steps/SurveyStep';
 import FeedbackStep from './steps/FeedbackStep';
+import VisaHelpStep from './steps/VisaHelpStep';
 import SharedImage from './SharedImage';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -44,12 +45,14 @@ const stepOrder = {
   initial: 0,
   survey: 1,
   feedback: 2,
+  visaHelp: 3,
 };
 
 const imageHeights = {
   initial: 'h-[512px]',
   survey: 'h-[512px]',
   feedback: 'h-[417px]',
+  visaHelp: 'h-[512px]',
 }
 
 const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
@@ -64,10 +67,12 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     companiesEmailedDirectly: null,
     companiesInterviewedWith: null
   });
-  const [view, setView] = useState<'initial' | 'survey' | 'feedback'>('initial');
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
   const [feedback, setFeedback] = useState('');
+  const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
+  const [visaType, setVisaType] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
@@ -79,10 +84,11 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
         companiesInterviewedWith: null
       });
       setIsInitialRender(true);
+      setProvidesLawyer(null);
     }
   }, [isOpen]);
 
-  const changeView = (newView: 'initial' | 'survey' | 'feedback') => {
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp') => {
     if (isInitialRender) {
       setIsInitialRender(false);
     }
@@ -102,17 +108,35 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
 
   const isSurveyComplete = Object.values(answers).every(answer => answer !== null);
   const isFeedbackComplete = feedback.length >= 25;
-  const continueDisabled = (view === 'survey' && !isSurveyComplete) || (view === 'feedback' && !isFeedbackComplete);
+  const VALID_VISA_TYPES_RAW = [
+    'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
+    'L-1A', 'L-1B',
+    'O-1', 'O-2',
+    'P-1', 'P-2', 'P-3',
+    'E-1', 'E-2', 'E-3', 'TN',
+    'F-1', 'J-1', 'M-1', 'OPT', 'CPT', 'STEM OPT',
+    'Q-1', 'R-1', 'CW-1', 'I',
+    'EB-1', 'EB-2', 'EB-3', 'EB-4', 'EB-5'
+  ];
+  const normalizeVisa=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa(visaType.trim()));
+  const isVisaHelpComplete = providesLawyer !== null && visaType.trim().length > 0 && isVisaValid;
+  const continueDisabled =
+    (view === 'survey' && !isSurveyComplete) ||
+    (view === 'feedback' && !isFeedbackComplete) ||
+    (view === 'visaHelp' && !isVisaHelpComplete);
 
   const handleContinue = () => {
     if (view === 'survey') {
       changeView('feedback');
     } else if (view === 'feedback') {
+      changeView('visaHelp');
+    } else if (view === 'visaHelp') {
       onContinue(answers);
     }
   };
 
-  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : null;
+  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
   const title = "Subscription Cancellation";
 
   const handleBack = () => {
@@ -120,6 +144,8 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       changeView('initial');
     } else if (view === 'feedback') {
       changeView('survey');
+    } else if (view === 'visaHelp') {
+      changeView('feedback');
     } else {
       onBack();
     }
@@ -166,6 +192,14 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   setFeedback={setFeedback}
                 />
               )}
+              {view === 'visaHelp' && (
+                <VisaHelpStep
+                  providesLawyer={providesLawyer}
+                  setProvidesLawyer={val => setProvidesLawyer(val)}
+                  visaType={visaType}
+                  setVisaType={setVisaType}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -187,7 +221,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
               )}
             >
-              Continue
+              {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
             </Button>
           </div>
 
@@ -204,7 +238,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                     : 'bg-[#8952fc] text-white hover:bg-[#7c3aed]'
                 )}
               >
-                Continue
+                {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
               </Button>
             </div>
           </div>
