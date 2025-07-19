@@ -75,20 +75,34 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
         {/* Reason Options */}
         <div className="space-y-4">
           {reasons.map(reason => (
-            <div
+            <motion.div
               key={reason}
-              className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-2 -mx-2 rounded-md transition-colors"
+              layout
+              whileTap={{ scale: 0.97 }}
+              initial={false}
+              animate={{
+                backgroundColor: selectedReason === reason ? '#f6f6f6' : 'rgba(0,0,0,0)',
+              }}
+              transition={{ type: 'tween', duration: 0.15 }}
+              className="flex items-center gap-3 cursor-pointer p-2 -mx-2 rounded-md"
               onClick={() => handleReasonSelect(reason)}
             >
-              <div className="flex items-center justify-center size-5 border-2 rounded-full border-[#b5b3af] transition-colors">
+              <motion.div
+                className="flex items-center justify-center size-5 border-2 rounded-full border-[#b5b3af]"
+                animate={{ borderColor: selectedReason === reason ? '#8952fc' : '#b5b3af' }}
+                transition={{ duration: 0.2 }}
+              >
                 {selectedReason === reason && (
-                  <div className="size-2.5 bg-[#8952fc] rounded-full" />
+                  <motion.div
+                    layoutId="reason-radio-dot"
+                    className="size-2.5 bg-[#8952fc] rounded-full"
+                  />
                 )}
-              </div>
+              </motion.div>
               <span className="text-[#62605c] text-[16px] font-medium tracking-[-0.8px]">
                 {reason}
               </span>
-            </div>
+            </motion.div>
           ))}
         </div>
 
