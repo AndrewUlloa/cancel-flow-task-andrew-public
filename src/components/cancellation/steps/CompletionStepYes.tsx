@@ -1,12 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
-import Button from '@/components/ui/Button';
 
-interface CompletionStepYesProps {
-  handleFinish: () => void;
-}
-
-const CompletionStepYes: React.FC<CompletionStepYesProps> = ({ handleFinish }) => {
+const CompletionStepYes: React.FC = () => {
   return (
     <div className="flex flex-row max-[500px]:flex-col gap-3 sm:gap-5">
       {/* Main Content */}
@@ -28,12 +23,12 @@ const CompletionStepYes: React.FC<CompletionStepYesProps> = ({ handleFinish }) =
 
         {/* Heading */}
         <div className="text-[24px] sm:text-[36px] leading-36 tracking-tight text-warm-gray-800 font-semibold">
-          <p>All done, your cancellation's been processed.</p>
+          <p>All done, your cancellation&apos;s been processed.</p>
         </div>
 
         {/* Message Body */}
         <p className="text-[20px] font-semibold leading-tight tracking-[-1px] text-warm-gray-800">
-          We're stoked to hear you've landed a job and sorted your visa. Big congrats from the team. 🙌
+          We&apos;re stoked to hear you&apos;ve landed a job and sorted your visa. Big congrats from the team. 🙌
         </p>
       </div>
     </div>

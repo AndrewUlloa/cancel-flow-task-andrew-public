@@ -259,7 +259,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 />
               )}
               {view === 'completion' && (
-                <CompletionStep providesLawyer={providesLawyer} handleFinish={handleFinish} />
+                <CompletionStep providesLawyer={providesLawyer} />
               )}
             </motion.div>
           </AnimatePresence>
