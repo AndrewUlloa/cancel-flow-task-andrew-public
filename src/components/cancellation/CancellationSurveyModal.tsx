@@ -134,6 +134,23 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     (view === 'feedback' && !isFeedbackComplete) ||
     (view === 'visaHelp' && !isVisaHelpComplete);
 
+  const resetAllInputs = () => {
+    // Reset all form input states to their initial values
+    setAnswers({
+      foundJobWithMigrateMate: null,
+      rolesAppliedThroughMigrateMate: null,
+      companiesEmailedDirectly: null,
+      companiesInterviewedWith: null
+    });
+    setHasFoundJob(null);
+    setFeedback('');
+    setProvidesLawyer(null);
+    setVisaType('');
+    setView('initial');
+    setIsInitialRender(true);
+    setShowCompletionHighlight(false);
+  };
+
   const handleContinue = () => {
     if (view === 'survey') {
       changeView('feedback');
@@ -148,6 +165,12 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
         setShowCompletionHighlight(false);
       }, 800); // 0.6s delay gives time for the pill animation
     }
+  };
+
+  const handleFinish = () => {
+    // Reset all inputs before closing - following web HCI best practices
+    resetAllInputs();
+    onClose();
   };
 
   const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
@@ -249,7 +272,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
             <Button
-              onClick={view === 'completion' ? onClose : handleContinue}
+              onClick={view === 'completion' ? handleFinish : handleContinue}
               disabled={continueDisabled}
               className={cn(
                 'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
@@ -266,7 +289,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           <div className="sm:hidden bg-white  w-full mt-3">
             <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
               <Button
-                onClick={view === 'completion' ? onClose : handleContinue}
+                onClick={view === 'completion' ? handleFinish : handleContinue}
                 disabled={continueDisabled}
                 className={cn(
                   'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
