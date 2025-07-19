@@ -244,12 +244,12 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       </div>
 
       {/* Shared Continue Button */}
-      {view !== 'initial' && view !== 'completion' && (
+      {view !== 'initial' && (
         <>
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
             <Button
-              onClick={handleContinue}
+              onClick={view === 'completion' ? onClose : handleContinue}
               disabled={continueDisabled}
               className={cn(
                 'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
@@ -258,7 +258,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
               )}
             >
-              {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
             </Button>
           </div>
 
@@ -266,7 +266,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           <div className="sm:hidden bg-white  w-full mt-3">
             <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
               <Button
-                onClick={handleContinue}
+                onClick={view === 'completion' ? onClose : handleContinue}
                 disabled={continueDisabled}
                 className={cn(
                   'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
@@ -275,21 +275,11 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                     : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
                 )}
               >
-                {view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
               </Button>
             </div>
           </div>
         </>
-      )}
-      {view === 'completion' && (
-        <div className="w-full mt-4">
-          <Button 
-            onClick={onClose} 
-            className="w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%] bg-brand-primary text-white hover:bg-brand-primary-hover"
-          >
-            Finish
-          </Button>
-        </div>
       )}
     </ModalLayout>
   );
