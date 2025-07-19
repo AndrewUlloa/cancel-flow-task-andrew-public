@@ -6,12 +6,12 @@ const CompletionStep: React.FC = () => {
       {/* Main Content */}
       <div className="w-full min-w-0 space-y-6">
         {/* Heading */}
-        <div className="text-[24px] sm:text-[36px] leading-36 tracking-tight text-warm-gray-800 font-semibold">
+        <div className="text-[24px] sm:text-[36px] leading-tight sm:leading-36 tracking-tight text-warm-gray-800 font-semibold">
           <p>Your cancellation’s all sorted, mate, no more charges.</p>
         </div>
 
         {/* Message Body */}
-        <div className="bg-warm-gray-100 rounded-lg p-4 space-y-4">
+        <div className="bg-warm-gray-100 rounded-lg p-3 sm:p-4 space-y-4">
           <div className="flex items-center gap-3">
             <img
               src="http://localhost:3845/assets/6db8c404bdcbbee23e93865a411b928d9daf60cb.png"
@@ -19,11 +19,11 @@ const CompletionStep: React.FC = () => {
               className="w-12 h-12 rounded-full"
             />
             <div>
-              <p className="font-semibold text-warm-gray-800">Mihailo Bozic</p>
-              <p className="text-sm text-warm-gray-700">{'<mihailo@migratemate.co>'}</p>
+              <p className="font-semibold text-sm sm:text-base text-warm-gray-800">Mihailo Bozic</p>
+              <p className="text-xs sm:text-sm text-warm-gray-700">{'<mihailo@migratemate.co>'}</p>
             </div>
           </div>
-          <div className="pl-15 text-warm-gray-700">
+          <div className="pl-15 text-sm sm:text-base text-warm-gray-700 space-y-2">
             <p className="font-semibold">
               I’ll be reaching out soon to help with the visa side of things.
             </p>
