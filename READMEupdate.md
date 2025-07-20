@@ -35,6 +35,8 @@ A deliberate and scalable styling architecture was established to ensure design 
 
 - **`class-variance-authority` (CVA):** This library was the cornerstone of our component styling strategy. CVA allows us to create a type-safe, variant-based component API. For example, our `Button` component has a single base style and multiple variants (`primary`, `secondary`, `danger`) and sizes. This enforces consistency, eliminates one-off styles, and makes it trivial to create new UI elements that adhere to the established design system.
 
+- **Global Punctuation Utilities:** To enhance typographic polish, we added custom CSS utilities (e.g., `.no-break-punctuation`) that prevent punctuation from wrapping onto a new line. This subtle improvement keeps sentences visually cohesive and improves readability on narrow viewports.
+
 - **Conflict-Free Class Management (`tailwind-merge` + `clsx`):** Building complex, conditional UI components often leads to conflicting Tailwind classes (e.g., applying both `px-2` and `px-4`). We use `tailwind-merge` to intelligently resolve these conflicts, ensuring predictable styling. `clsx` is used alongside it to provide a clean and readable syntax for applying conditional classes. This combination is a professional standard for building robust and bug-free components with Tailwind CSS.
 
 ## Design Philosophy & Human-Computer Interaction (HCI)
@@ -61,7 +63,7 @@ All sensitive credentials, such as Supabase API keys, are managed through enviro
 
 The application includes a deterministic A/B testing system to test the effectiveness of a downsell offer during the cancellation flow.
 
-- **Variant Assignment:** When a user enters the cancellation flow for the first time, a simple but deterministic hashing function is used on their user ID to assign them to either **Variant A** (standard flow) or **Variant B** (downsell offer).
+- **Variant Assignment:** When a user enters the cancellation flow for the first time, a simple but deterministic hashing function is used on their user ID to assign them to either **Variant A** (standard flow) or **Variant B** (downsell offer). Variant B now dynamically skips directly to the survey completion step if the user has already found a job, avoiding irrelevant retention prompts.
 - **Persistence:** The assigned variant is stored in the browser's `localStorage`. This ensures that the user has a consistent experience if they leave and re-enter the flow.
 - **Tracking:** Upon completion, the assigned variant and the outcome are persisted to the `cancellations` table, allowing for future analysis of the A/B test's performance.
 
@@ -78,6 +80,9 @@ The project began with a standard Next.js + Supabase template. The initial phase
 The bulk of the development effort was dedicated to implementing the multi-step cancellation modal. The thought process was to build a user-centric flow that felt intuitive and non-confrontational.
 
 - **Actions Taken:** We started by creating the `CancellationSurveyModal` and breaking down the complex flow into individual, manageable step components. We integrated `framer-motion` early in this phase to ensure that all transitions were animated, creating a fluid user experience from the outset. Key UI elements like the animated progress indicator and the shared "Continue" button were built to unify the experience across all steps.
+  - **Personalised Entry Question:** Added an initial "Have you found a job yet?" prompt that sets a `userHasFoundJob` flag, allowing downstream steps to adapt based on the user's circumstances.
+  - **Retention Opportunity – `KeepSubscriptionStep`:** If the user is still searching for a job (and is assigned to Variant B), we now present a tailored downsell/discount offer before the survey, creating an additional chance to keep them subscribed.
+  - **Adaptive Survey Logic:** The `SurveyStep` and `ReasonStep` components now conditionally show questions and offers based on the `userHasFoundJob` flag, ensuring relevance and shortening the flow when appropriate.
 - **Thought Process:** Rather than building the entire form at once, we developed it step-by-step, ensuring each part was functional and polished before moving to the next. This iterative approach allowed for continuous refinement of the UI and the underlying state management logic, which was encapsulated in the `useCancellationFlow` custom hook.
 
 ### 3. A/B Testing & Business Logic
