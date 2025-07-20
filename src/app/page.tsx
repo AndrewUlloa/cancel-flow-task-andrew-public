@@ -41,6 +41,11 @@ const users = usersRaw.map(user => {
 });
 
 export default function ProfilePage() {
+  // Add these logs at the top of the component
+  console.log('Vercel Environment:', process.env.VERCEL_ENV); // This will show 'production' or 'preview'
+  console.log('Supabase URL Loaded:', process.env.NEXT_PUBLIC_SUPABASE_URL);
+  console.log('Supabase Key Loaded (first 10 chars):', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 10));
+
   const [loading, setLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
