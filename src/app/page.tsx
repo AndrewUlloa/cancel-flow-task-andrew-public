@@ -164,28 +164,26 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12 relative">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {process.env.NODE_ENV === 'development' && (
-          <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <label htmlFor="user-switcher" className="block text-sm font-medium text-blue-800 mb-2">
-              (Dev) Switch User:
-            </label>
-            <select
-              id="user-switcher"
-              value={currentUser.id}
-              onChange={(e) => {
-                const user = users.find(u => u.id === e.target.value);
-                if (user) setCurrentUser(user);
-              }}
-              className="w-full p-2 border border-blue-300 text-black rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-            >
-              {users.map(user => (
-                <option key={user.id} value={user.id}>
-                  (Variant {user.variant}) {user.email}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <label htmlFor="user-switcher" className="block text-sm font-medium text-blue-800 mb-2">
+            Switch User:
+          </label>
+          <select
+            id="user-switcher"
+            value={currentUser.id}
+            onChange={(e) => {
+              const user = users.find(u => u.id === e.target.value);
+              if (user) setCurrentUser(user);
+            }}
+            className="w-full p-2 border border-blue-300 text-black rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+          >
+            {users.map(user => (
+              <option key={user.id} value={user.id}>
+                (Variant {user.variant}) {user.email}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="bg-white shadow rounded-lg overflow-hidden">
           <Header
             onBackToJobs={handleClose}
