@@ -114,7 +114,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
           {/* Question 2 */}
           <div className="space-y-3 sm:space-y-4">
             <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
-              How many roles did you <span className="underline">apply</span> for through Migrate Mate?*
+              How many roles did you <span className="underline">apply</span> for through Migrate Mate?{'\u00A0'}*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-5', '6-20', '20+'].map((option) => (
@@ -134,7 +134,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
           {/* Question 3 */}
           <div className="space-y-3 sm:space-y-4">
             <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
-              How many companies did you <span className="underline">email</span> directly?*
+              How many companies did you <span className="underline">email</span> directly?{'\u00A0'}*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-5', '6-20', '20+'].map((option) => (
@@ -154,7 +154,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
           {/* Question 4 */}
           <div className="space-y-3 sm:space-y-4">
             <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
-              How many different companies did you <span className="underline">interview</span> with?*
+              How many different companies did you <span className="underline">interview</span> with?{'\u00A0'}*
             </h3>
             <div className="flex gap-2 h-[30px]">
               {['0', '1-2', '3-5', '5+'].map((option) => (
@@ -185,7 +185,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
                 >
                   Mind letting us know why you’re cancelling?
                   <br />
-                  It helps us understand your experience and improve the platform.*
+                  It helps us understand your experience and improve the platform.{'\u00A0'}*
                 </motion.div>
               )}
             </AnimatePresence>

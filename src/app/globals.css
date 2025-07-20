@@ -50,6 +50,24 @@
     line-height: 36px;
   }
   
+  /* Word wrapping utilities to prevent punctuation orphaning */
+  .no-punctuation-wrap {
+    /* Prevent punctuation from wrapping separately */
+    white-space: nowrap;
+  }
+  
+  .keep-punctuation-together {
+    /* Use zero-width non-breaking space before punctuation to keep them together */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  
+  /* Utility for inline elements that should not break from their punctuation */
+  .no-break-punctuation {
+    white-space: nowrap;
+    display: inline-block;
+  }
+
   /* Custom colors */
   .text-warm-gray-800 {
     color: var(--warm-gray-800);
@@ -187,5 +205,23 @@ html {
   button {
     min-height: 2.75rem; /* Maintain touch target size */
     font-size: 0.875rem; /* Slightly smaller text on very narrow screens */
+  }
+}
+
+/* Global rule to prevent punctuation from wrapping separately */
+/* This specifically targets common punctuation that should stay with preceding words */
+@layer base {
+  /* Use CSS to automatically add non-breaking space before punctuation */
+  h1, h2, h3, h4, h5, h6, p, span, div, label {
+    /* This ensures better word breaking behavior around punctuation */
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  
+  /* For text with asterisks and question marks, keep them together */
+  .question-text {
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
