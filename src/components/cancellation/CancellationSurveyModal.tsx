@@ -391,7 +391,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
               {view === 'reason' && variant === 'B' && (
                 <ReasonStep
                   selectedReason={cancellationData.reason || null}
-                  onReasonSelect={(reason, detail) => setSurveyData({ reason, reasonDetail: detail })}
+                  onReasonSelect={(reason, detail) => setSurveyData({ reason: reason ?? undefined, reasonDetail: detail })}
                   onAcceptOffer={handleAcceptOffer}
                   onCompletionChange={setIsReasonStepComplete}
                   monthlyPrice={monthlyPrice}
