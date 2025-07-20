@@ -21,7 +21,7 @@ const CompletionStep: React.FC<{ providesLawyer: boolean | null; }> = ({ provide
           <div className="flex items-center gap-3">
             <div className="relative w-12 h-12 rounded-full overflow-hidden">
               <Image
-                src="http://localhost:3845/assets/6db8c404bdcbbee23e93865a411b928d9daf60cb.png"
+                src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/mihailo-profile-image.jpg"
                 alt="Mihailo Bozic"
                 fill
                 className="object-cover"
