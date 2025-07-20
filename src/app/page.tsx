@@ -176,7 +176,7 @@ export default function ProfilePage() {
                 const user = users.find(u => u.id === e.target.value);
                 if (user) setCurrentUser(user);
               }}
-              className="w-full p-2 border border-blue-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-2 border border-blue-300 text-black rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
             >
               {users.map(user => (
                 <option key={user.id} value={user.id}>
