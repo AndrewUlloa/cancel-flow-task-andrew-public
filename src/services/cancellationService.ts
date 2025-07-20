@@ -110,7 +110,7 @@ export const getUserSubscription = async (userId: string): Promise<SubscriptionR
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(1)
-    .single();
+    .maybeSingle();
 
   if (error) {
     if (error.code === 'PGRST116') { // No rows found

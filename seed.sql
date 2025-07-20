@@ -2,7 +2,12 @@
 -- Database schema and seed data for subscription cancellation flow
 -- Does not include production-level optimizations or advanced RLS policies
 
--- Seed data
+-- Clear existing data from tables in the correct order to avoid foreign key constraints
+DELETE FROM subscriptions;
+DELETE FROM cancellations;
+DELETE FROM users;
+
+-- Seed data for users
 INSERT INTO users
   (id, email)
 VALUES
@@ -15,9 +20,7 @@ VALUES
   ('550e8400-e29b-41d4-a716-446655440007', 'samantha@migratemate.com'),
   ('550e8400-e29b-41d4-a716-446655440008', 'ryan@migratemate.com'),
   ('550e8400-e29b-41d4-a716-446655440009', 'emily@migratemate.com'),
-  ('550e8400-e29b-41d4-a716-446655440010', 'brandon@migratemate.com')
-ON CONFLICT
-(email) DO NOTHING;
+  ('550e8400-e29b-41d4-a716-446655440010', 'brandon@migratemate.com');
 
 -- Seed subscriptions with $25 and $29 plans
 -- Uses realistic next billing dates that simulate monthly subscription cycles
