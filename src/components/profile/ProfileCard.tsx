@@ -89,7 +89,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
 
           {/* Reactivate Button - Prominent placement for cancelled subscriptions */}
           <AnimatePresence mode="wait">
-            {isCancelled && onReactivate && daysRemaining !== undefined && daysRemaining > 0 && (
+            {isCancelled && onReactivate && daysRemaining !== undefined && daysRemaining >= 0 && (
               <motion.div
                 layout
                 key="reactivate-section"
@@ -105,8 +105,8 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     <p className="text-sm text-green-700">
                       Reactivate now to keep your ${formattedPrice}/month price and avoid any setup hassle.
                     </p>
-                    <p className={`text-xs font-medium mt-1 ${daysRemaining <= 1 ? 'text-red-600' : 'text-green-600'}`}>
-                      {daysRemaining === 1 ? 'Last day' : `${daysRemaining} days left`} to reactivate at your current rate.
+                    <p className={`text-xs font-medium mt-1 ${daysRemaining <= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      {daysRemaining === 0 ? 'Last day to reactivate at your current rate.' : `${daysRemaining} days left`}
                     </p>
                   </div>
                   

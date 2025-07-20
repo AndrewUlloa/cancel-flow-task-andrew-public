@@ -249,11 +249,17 @@ export const hasUserAcceptedDownsellRecently = async (userId: string, currentPer
  * Used for showing urgency in reactivation UI.
  */
 export const getDaysUntilAccessEnds = (currentPeriodEnd: string): number => {
+  // To avoid timezone issues, treat all dates as UTC.
   const endDate = new Date(currentPeriodEnd);
+  const endDateUTC = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate()));
+
   const today = new Date();
-  const diffTime = endDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return Math.max(0, diffDays); // Don't return negative days
+  const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+
+  const diffTime = endDateUTC.getTime() - todayUTC.getTime();
+  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+  return Math.max(0, diffDays);
 };
 
 /**

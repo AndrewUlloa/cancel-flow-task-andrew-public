@@ -218,17 +218,6 @@ export default function ProfilePage() {
             isCancelled={subscription?.status === 'pending_cancellation'}
           />
 
-          {subscription && subscription.status !== 'active' && (
-            <div className="px-6 py-4">
-              <button
-                onClick={handleReactivate}
-                disabled={isReactivating}
-                className="w-full bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 disabled:bg-yellow-300 disabled:cursor-not-allowed transition-colors"
-              >
-                {isReactivating ? 'Reactivating...' : 'Reset Subscription to Active'}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
