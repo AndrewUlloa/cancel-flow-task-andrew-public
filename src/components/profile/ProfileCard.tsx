@@ -15,6 +15,7 @@ interface ProfileCardProps {
   onReactivate?: () => void;
   daysRemaining?: number;
   isReactivating?: boolean;
+  loading?: boolean;
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({ 
@@ -22,15 +23,18 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
   subscriptionData, 
   onReactivate, 
   daysRemaining,
-  isReactivating = false 
+  isReactivating = false,
+  loading = false
 }) => {
   const isActive = subscriptionData.status === 'active' && !subscriptionData.isTrialSubscription;
   const isCancelled = subscriptionData.cancelAtPeriodEnd;
   const formattedPrice = (subscriptionData.monthlyPrice / 100).toFixed(2);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [hasReactivated, setHasReactivated] = useState(false); // Track if user has reactivated
 
   const handleReactivateClick = async () => {
     if (onReactivate && !isReactivating) {
+      setHasReactivated(true); // Enable animations for state transitions
       setShowSuccessAnimation(true);
       await onReactivate();
       // Reset success animation after a delay
@@ -48,142 +52,83 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
         </div>
         <div className="pt-2 space-y-3">
           {/* Subscription Status */}
-          <motion.div 
-            className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
-            layout
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-          >
+          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
             <div className="flex items-center space-x-3">
               <div className="flex-shrink-0">
-                <motion.svg 
+                <svg 
                   xmlns="http://www.w3.org/2000/svg" 
                   className="h-5 w-5 text-gray-400" 
                   fill="none" 
                   viewBox="0 0 24 24" 
                   stroke="currentColor"
-                  animate={{ rotate: showSuccessAnimation ? [0, 360] : 0 }}
-                  transition={{ duration: 0.6 }}
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </motion.svg>
+                </svg>
               </div>
               <p className="text-sm font-medium text-gray-900">Subscription status</p>
             </div>
             <div className="flex items-center space-x-2">
-              <AnimatePresence mode="wait">
-                {isActive && !isCancelled && (
-                  <motion.span
-                    key="active-badge"
-                    initial={{ opacity: 0, scale: 0.8, x: 20 }}
-                    animate={{ opacity: 1, scale: 1, x: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, x: -20 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-50 text-green-700 border border-green-200"
-                  >
-                    Active
-                  </motion.span>
-                )}
-                {isCancelled && (
-                  <motion.span
-                    key="cancelled-badge"
-                    initial={{ opacity: 0, scale: 0.8, x: 20 }}
-                    animate={{ opacity: 1, scale: 1, x: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, x: -20 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-orange-50 text-orange-700 border border-orange-200"
-                  >
-                    Cancelled
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              {loading ? (
+                <div className="h-6 w-20 bg-gray-200 rounded-full animate-pulse" />
+              ) : (
+                <>
+                  {isActive && !isCancelled && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-50 text-green-700 border border-green-200">
+                      Active
+                    </span>
+                  )}
+                  {isCancelled && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-orange-50 text-orange-700 border border-orange-200">
+                      Cancelled
+                    </span>
+                  )}
+                </>
+              )}
             </div>
-          </motion.div>
+          </div>
 
           {/* Reactivate Button - Prominent placement for cancelled subscriptions */}
           <AnimatePresence mode="wait">
             {isCancelled && onReactivate && daysRemaining !== undefined && daysRemaining > 0 && (
               <motion.div
+                layout
                 key="reactivate-section"
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                initial={hasReactivated ? { opacity: 0, scale: 0.95, y: 20 } : false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -20 }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
+                exit={hasReactivated ? { opacity: 0, scale: 0.95, y: -20 } : { opacity: 0 }}
+                transition={{ duration: hasReactivated ? 0.4 : 0, ease: 'easeOut' }}
                 className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-lg"
               >
                 <div className="text-center space-y-3">
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1, duration: 0.3 }}
-                  >
+                  <div>
                     <h3 className="text-lg font-semibold text-green-800 mb-1">Want to continue your subscription?</h3>
                     <p className="text-sm text-green-700">
                       Reactivate now to keep your ${formattedPrice}/month price and avoid any setup hassle.
                     </p>
-                    <motion.p 
-                      className="text-xs text-green-600 font-medium mt-1"
-                      animate={{ 
-                        scale: daysRemaining <= 1 ? [1, 1.05, 1] : 1,
-                        color: daysRemaining <= 1 ? ['#059669', '#dc2626', '#059669'] : '#059669'
-                      }}
-                      transition={{ 
-                        duration: daysRemaining <= 1 ? 1.5 : 0,
-                        repeat: daysRemaining <= 1 ? Infinity : 0
-                      }}
-                    >
+                    <p className={`text-xs font-medium mt-1 ${daysRemaining <= 1 ? 'text-red-600' : 'text-green-600'}`}>
                       {daysRemaining === 1 ? 'Last day' : `${daysRemaining} days left`} to reactivate at your current rate.
-                    </motion.p>
-                  </motion.div>
+                    </p>
+                  </div>
                   
-                  <motion.button
+                  <button
                     onClick={handleReactivateClick}
                     disabled={isReactivating}
                     className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-4 focus:ring-green-200 focus:outline-none shadow-lg"
-                    whileHover={{ scale: isReactivating ? 1 : 1.02 }}
-                    whileTap={{ scale: isReactivating ? 1 : 0.98 }}
-                    animate={{ 
-                      scale: isReactivating ? [1, 1.05, 1] : 1,
-                      opacity: isReactivating ? 0.8 : 1
-                    }}
-                    initial={{ opacity: 0, y: 20 }}
-                    transition={{ 
-                      scale: { duration: isReactivating ? 1 : 0.15 },
-                      opacity: { duration: 0.2 },
-                      y: { delay: 0.2, duration: 0.3 }
-                    }}
                   >
-                    <AnimatePresence mode="wait">
-                      {isReactivating ? (
-                        <motion.div
-                          key="loading"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          className="flex items-center justify-center space-x-2"
-                        >
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                            className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
-                          />
-                          <span>Reactivating...</span>
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key="default"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          className="flex items-center justify-center space-x-2"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                          </svg>
-                          <span>Reactivate Subscription</span>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.button>
+                    {isReactivating ? (
+                      <div className="flex items-center justify-center space-x-2">
+                        <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Reactivating...</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Reactivate Subscription</span>
+                      </div>
+                    )}
+                  </button>
                 </div>
               </motion.div>
             )}
@@ -191,13 +136,14 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
 
           {/* Next Payment or Access Until */}
           <AnimatePresence mode="wait">
-            {isActive && subscriptionData.currentPeriodEnd && (
+            {(isActive || loading) && (
               <motion.div
-                key={`payment-info-${isActive ? 'active' : 'cancelled'}`}
-                initial={{ opacity: 0, x: -20 }}
+                layout
+                key="payment-info"
+                initial={hasReactivated ? { opacity: 0, x: -20 } : false}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
+                exit={hasReactivated ? { opacity: 0, x: 20 } : { opacity: 0 }}
+                transition={{ duration: hasReactivated ? 0.3 : 0, ease: 'easeOut' }}
                 className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
               >
                 <div className="flex items-center space-x-3">
@@ -210,17 +156,18 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     {isCancelled ? 'Access until' : 'Next payment'}
                   </p>
                 </div>
-                <motion.p 
-                  className="text-sm font-medium text-gray-900"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.1 }}
-                >
-                  {new Date(subscriptionData.currentPeriodEnd).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric'
-                  })}
-                </motion.p>
+                {loading ? (
+                  <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
+                ) : subscriptionData.currentPeriodEnd ? (
+                  <p className="text-sm font-medium text-gray-900">
+                    {new Date(subscriptionData.currentPeriodEnd).toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </p>
+                ) : (
+                  <div className="h-4 w-16 bg-gray-200 rounded" />
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -229,11 +176,12 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
           <AnimatePresence>
             {isCancelled && (
               <motion.div
+                layout
                 key="cancellation-notice"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={hasReactivated ? { opacity: 0, scale: 0.95 } : false}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
+                exit={hasReactivated ? { opacity: 0, scale: 0.95 } : { opacity: 0 }}
+                transition={{ duration: hasReactivated ? 0.3 : 0, ease: 'easeOut' }}
                 className="p-4 bg-orange-50 border border-orange-200 rounded-lg"
               >
                 <div className="flex items-start space-x-3">
@@ -243,26 +191,16 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     </svg>
                   </div>
                   <div>
-                    <motion.p 
-                      className="text-sm font-medium text-orange-800"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 }}
-                    >
+                    <p className="text-sm font-medium text-orange-800">
                       Your subscription has been cancelled
-                    </motion.p>
-                    <motion.p 
-                      className="text-sm text-orange-700 mt-1"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 }}
-                    >
+                    </p>
+                    <p className="text-sm text-orange-700 mt-1">
                       You&apos;ll continue to have full access until {subscriptionData.currentPeriodEnd && new Date(subscriptionData.currentPeriodEnd).toLocaleDateString('en-US', {
                         month: 'long',
                         day: 'numeric',
                         year: 'numeric'
                       })}.
-                    </motion.p>
+                    </p>
                   </div>
                 </div>
               </motion.div>

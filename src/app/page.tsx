@@ -8,11 +8,20 @@ import Header from '@/components/profile/Header';
 import ProfileCard from '@/components/profile/ProfileCard';
 import ContactSupport from '@/components/profile/ContactSupport';
 import SubscriptionManagement from '@/components/profile/SubscriptionManagement';
-import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 import CancellationSurveyModal from '@/components/cancellation/CancellationSurveyModal';
 
-// Mock user data for UI display
-const users = [
+// Helper to determine A/B variant for dev switcher
+const simpleHash = (s: string): number => {
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) {
+    const char = s.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return hash;
+};
+
+const usersRaw = [
   { email: 'dylan@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440001' },
   { email: 'mihailo@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440002' },
   { email: 'andrew@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440003' },
@@ -25,13 +34,19 @@ const users = [
   { email: 'brandon@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440010' },
 ];
 
+const users = usersRaw.map(user => {
+  const hash = simpleHash(user.id);
+  const variant = hash % 2 === 0 ? 'A' : 'B';
+  return { ...user, variant };
+});
+
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
   const [subscription, setSubscription] = useState<SubscriptionRecord | null>(null);
   const [isOfferDisabled, setIsOfferDisabled] = useState(false);
-  const [currentUser, setCurrentUser] = useState(users[2]); // Default to Andrew
+  const [currentUser, setCurrentUser] = useState(users.find(u => u.id === '550e8400-e29b-41d4-a716-446655440003') || users[0]); // Default to Andrew
   const [isReactivating, setIsReactivating] = useState(false);
 
   useEffect(() => {
@@ -146,10 +161,6 @@ export default function ProfilePage() {
     setIsCancellationModalOpen(false);
   };
 
-  if (loading) {
-    return <LoadingSkeleton />;
-  }
-
   return (
     <div className="min-h-screen bg-gray-50 py-12 relative">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -169,7 +180,7 @@ export default function ProfilePage() {
             >
               {users.map(user => (
                 <option key={user.id} value={user.id}>
-                  {user.email}
+                  (Variant {user.variant}) {user.email}
                 </option>
               ))}
             </select>
@@ -194,6 +205,7 @@ export default function ProfilePage() {
             onReactivate={isReactivating ? undefined : handleReactivate}
             daysRemaining={daysRemaining}
             isReactivating={isReactivating}
+            loading={loading}
           />
           
           <ContactSupport

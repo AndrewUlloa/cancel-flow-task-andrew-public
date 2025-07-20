@@ -97,7 +97,14 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className={cn(modalVariants({ isOpen }))} onClick={onClose}>
+        <motion.div
+          className={cn(modalVariants({ isOpen }))}
+          onClick={onClose}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
           <motion.div
             className='absolute inset-0 bg-black/50'
             variants={backdropVariants}
@@ -292,7 +299,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
               {children}
             </motion.div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );
