@@ -64,3 +64,37 @@ The application includes a deterministic A/B testing system to test the effectiv
 - **Variant Assignment:** When a user enters the cancellation flow for the first time, a simple but deterministic hashing function is used on their user ID to assign them to either **Variant A** (standard flow) or **Variant B** (downsell offer).
 - **Persistence:** The assigned variant is stored in the browser's `localStorage`. This ensures that the user has a consistent experience if they leave and re-enter the flow.
 - **Tracking:** Upon completion, the assigned variant and the outcome are persisted to the `cancellations` table, allowing for future analysis of the A/B test's performance.
+
+## Project Journey: From Concept to Completion
+
+This project was developed in a structured, iterative manner, evolving from a basic scaffold into a polished, secure, and fully functional application. The commit history tells a story of building, refining, and hardening the codebase.
+
+### 1. Foundation & Initial UI
+
+The project began with a standard Next.js + Supabase template. The initial phase focused on setting up the core project structure and building out the main profile page UI with mock data. This established the foundational components (`ProfileCard`, `SubscriptionManagement`, etc.) and the basic styling architecture that would be expanded upon later.
+
+### 2. Building the Core Cancellation Experience
+
+The bulk of the development effort was dedicated to implementing the multi-step cancellation modal. The thought process was to build a user-centric flow that felt intuitive and non-confrontational.
+
+- **Actions Taken:** We started by creating the `CancellationSurveyModal` and breaking down the complex flow into individual, manageable step components. We integrated `framer-motion` early in this phase to ensure that all transitions were animated, creating a fluid user experience from the outset. Key UI elements like the animated progress indicator and the shared "Continue" button were built to unify the experience across all steps.
+- **Thought Process:** Rather than building the entire form at once, we developed it step-by-step, ensuring each part was functional and polished before moving to the next. This iterative approach allowed for continuous refinement of the UI and the underlying state management logic, which was encapsulated in the `useCancellationFlow` custom hook.
+
+### 3. A/B Testing & Business Logic
+
+With the core flow in place, the focus shifted to implementing the A/B testing requirement for the downsell offer.
+
+- **Actions Taken:** A deterministic `useABTesting` hook was created to assign users to a variant based on their ID, with the result being stored in `localStorage` for consistency. The cancellation flow was then adapted to conditionally render the "Variant B" downsell offer and handle the associated user choices.
+- **Thought Process:** The goal was to create a seamless integration of the A/B test without disrupting the existing flow. By handling the logic within the custom hooks, we kept the component structure clean and avoided cluttering the UI with conditional rendering logic.
+
+### 4. Hardening, Debugging, and Production Readiness
+
+The final phase of the project was the most challenging and, ultimately, the most rewarding. Deploying to a live Vercel environment revealed a series of critical, production-only issues.
+
+- **Challenges & Actions Taken:**
+  1.  We first encountered a `Missing SUPABASE_SERVICE_ROLE_KEY` warning, which we resolved by refactoring the Supabase client initialization to be server-only.
+  2.  This led to a `401 Unauthorized` error on all database requests in production. Through systematic debugging—logging environment variables and analyzing network requests—we confirmed that the API keys were being correctly loaded.
+  3.  This pointed to the final culprit: **Row-Level Security (RLS)**. Our production database had RLS enabled by default, but we were missing the necessary policies to allow the application to read or write data. We systematically added the required `SELECT`, `INSERT`, and `UPDATE` policies for both the `subscriptions` and `cancellations` tables.
+- **Achievement:** Successfully diagnosing and resolving these environment-specific issues was a major achievement. It demonstrated a deep understanding of the full stack, from front-end code to back-end security policies, and resulted in a secure, robust, and correctly configured production application.
+
+This journey—from UI implementation to back-end security debugging—encapsulates the end-to-end process of building a modern, production-ready web application.
