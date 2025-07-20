@@ -41,11 +41,6 @@ const users = usersRaw.map(user => {
 });
 
 export default function ProfilePage() {
-  // Add these logs at the top of the component
-  console.log('Vercel Environment:', process.env.VERCEL_ENV); // This will show 'production' or 'preview'
-  console.log('Supabase URL Loaded:', process.env.NEXT_PUBLIC_SUPABASE_URL);
-  console.log('Supabase Key Loaded (first 10 chars):', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 10));
-
   const [loading, setLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellationModalOpen, setIsCancellationModalOpen] = useState(false);
@@ -57,9 +52,7 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchSubscription = async () => {
       try {
-        console.log('Fetching subscription for user:', currentUser.id);
         const sub = await getUserSubscription(currentUser.id);
-        console.log('Subscription data received:', sub);
         setSubscription(sub);
         if (sub) {
           const isDisabled = await hasUserAcceptedDownsellRecently(currentUser.id, sub.current_period_end);
@@ -67,19 +60,6 @@ export default function ProfilePage() {
         }
       } catch (error) {
         console.error('Failed to fetch subscription:', error);
-        // For demo purposes, set a fallback subscription when Supabase fails
-        const fallbackSubscription = {
-          id: 'demo-subscription-' + currentUser.id.slice(-4),
-          user_id: currentUser.id,
-          monthly_price: 25,
-          original_monthly_price: 25,
-          status: 'active' as const,
-          current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        };
-        console.log('Using fallback subscription data:', fallbackSubscription);
-        setSubscription(fallbackSubscription);
       } finally {
         setLoading(false);
       }
@@ -203,13 +183,6 @@ export default function ProfilePage() {
               </option>
             ))}
           </select>
-          
-          {/* Debug info */}
-          <div className="mt-2 text-xs text-blue-600">
-            <div>Supabase URL: {process.env.NEXT_PUBLIC_SUPABASE_URL ? '✅ Set' : '❌ Missing'}</div>
-            <div>Supabase Key: {process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? '✅ Set' : '❌ Missing'}</div>
-            <div>Subscription Status: {loading ? 'Loading...' : subscription ? subscription.status : 'No data'}</div>
-          </div>
         </div>
         <div className="bg-white shadow rounded-lg overflow-hidden">
           <Header
@@ -245,14 +218,14 @@ export default function ProfilePage() {
             isCancelled={subscription?.status === 'pending_cancellation'}
           />
 
-          {process.env.NODE_ENV === 'development' && subscription && subscription.status !== 'active' && (
+          {subscription && subscription.status !== 'active' && (
             <div className="px-6 py-4">
               <button
                 onClick={handleReactivate}
                 disabled={isReactivating}
                 className="w-full bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 disabled:bg-yellow-300 disabled:cursor-not-allowed transition-colors"
               >
-                {isReactivating ? 'Reactivating...' : '(Dev) Reset Subscription to Active'}
+                {isReactivating ? 'Reactivating...' : 'Reset Subscription to Active'}
               </button>
             </div>
           )}
