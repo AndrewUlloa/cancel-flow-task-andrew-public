@@ -40,7 +40,7 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
             Hey mate,<br /> Quick one before you go.
           </h1>
           <h2 className="text-[22px] sm:text-[36px] italic font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-0.03em]">
-            Have you found a job yet?
+            Have you found a job yet?&nbsp;
           </h2>
           <p className="text-[12px] sm:text-[16px] font-semibold text-[#62605c] tracking-[-0.8px]">
             Whatever your answer, we just want to help you take the next step. With visa support, or by hearing how we can do better.

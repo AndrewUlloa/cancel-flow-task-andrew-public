@@ -79,11 +79,11 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
 
   // Mapping from reason to placeholder / label text
   const reasonPlaceholders: Record<string, { label: string; type: 'text' | 'number' }> = {
-    'Too expensive': { label: 'How much would you be willing to pay? USD*', type: 'number' },
-    'Platform not helpful': { label: 'What can we change to make the platform more helpful?*', type: 'text' },
-    'Not enough relevant jobs': { label: 'In which way can we make the jobs more relevant?*', type: 'text' },
-    'Decided not to move': { label: 'What changed for you to decide to not move?*', type: 'text' },
-    Other: { label: 'What would have helped you the most?*', type: 'text' },
+    'Too expensive': { label: 'How much would you be willing to pay? USD&nbsp;*', type: 'number' },
+    'Platform not helpful': { label: 'What can we change to make the platform more helpful?&nbsp;*', type: 'text' },
+    'Not enough relevant jobs': { label: 'In which way can we make the jobs more relevant?&nbsp;*', type: 'text' },
+    'Decided not to move': { label: 'What changed for you to decide to not move?&nbsp;*', type: 'text' },
+    Other: { label: 'What would have helped you the most?&nbsp;*', type: 'text' },
   };
 
   const selectedConfig = selectedReason ? reasonPlaceholders[selectedReason] : null;
@@ -110,7 +110,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
         {/* Header */}
         <div>
           <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[36px] tracking-[-1.08px]">
-            What&apos;s the main reason for cancelling?
+            What&apos;s the main reason for cancelling?&nbsp;
           </h1>
           <p className="text-[#62605c] text-[16px] tracking-[-0.8px] mt-1">
             Please take a minute to let us know why:

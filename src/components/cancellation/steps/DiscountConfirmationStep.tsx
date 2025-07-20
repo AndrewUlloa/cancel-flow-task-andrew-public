@@ -116,7 +116,7 @@ const DiscountConfirmationStep: React.FC<DiscountConfirmationStepProps> = ({ use
           {/* Message */}
           <div className="space-y-4">
             <h2 className="text-[24px] sm:text-[36px] font-semibold text-[#41403d] leading-normal sm:leading-[47px] tracking-[-0.03em]">
-            Great choice, mate! <br /> <span className="text-[32px]">You&apos;re still on the path to your dream role.</span> <span className="text-[32px] text-[#996eff]">Let&apos;s make it happen together!</span>
+            Great choice, mate!&nbsp;<br /> <span className="text-[32px]">You&apos;re still on the path to your dream role.</span> <span className="text-[32px] text-[#996eff]">Let&apos;s make it happen together!&nbsp;</span>
             </h2>
             
             {/* Plan Details */}

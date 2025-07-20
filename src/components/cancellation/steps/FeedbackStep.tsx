@@ -17,10 +17,10 @@ const FeedbackStep: React.FC<FeedbackStepProps> = ({ feedback, setFeedback }) =>
       {/* Form Section */}
       <div className="flex-1 space-y-5 min-w-0" >
         <h1 className="text-[22px] sm:text-[36px] font-semibold text-[#41403d] tracking-[-0.03em] leading-[36px]">
-          What’s one thing you wish we could’ve helped you with?
+          What&apos;s one thing you wish we could&apos;ve helped you with?&nbsp;
         </h1>
         <p className="text-[14px] text-[#41403d] max-w-[395px] tracking-[-0.8px]">
-          We’re always looking to improve, your thoughts can help Migrate Mate more useful for others.*
+          We&apos;re always looking to improve, your thoughts can help Migrate Mate more useful for others.&nbsp;*
         </p>
 
         <div className="relative w-full">

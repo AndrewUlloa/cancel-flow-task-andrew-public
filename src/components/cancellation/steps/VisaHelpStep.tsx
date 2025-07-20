@@ -16,9 +16,9 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
 
   const introText = useMemo(() => {
     if (providesLawyer === true) {
-      return 'What visa will you be applying for?';
+      return 'What visa will you be applying for?&nbsp;';
     } else if (providesLawyer === false) {
-      return 'We can connect you with one of our trusted partners. Which visa would you like to apply for?';
+      return 'We can connect you with one of our trusted partners. Which visa would you like to apply for?&nbsp;';
     }
     return ''; // Should not be displayed if neither is selected
   }, [providesLawyer]);
@@ -97,7 +97,7 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
         {/* Question Block */}
         <div className="space-y-4">
           <p className="text-[14px] sm:text-[16px] leading-21 tracking-tighter font-semibold text-warm-gray-700">
-            Is your company providing an immigration lawyer to help with your visa?*
+            Is your company providing an immigration lawyer to help with your visa?&nbsp;*
           </p>
 
           {/* Options */}
@@ -167,7 +167,7 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
                         peer-focus:-top-2.5 peer-focus:text-[12px] peer-focus:bg-white peer-focus:px-1
                         peer-not-placeholder-shown:-top-2.5 peer-not-placeholder-shown:text-[12px] peer-not-placeholder-shown:bg-white peer-not-placeholder-shown:px-1"
                     >
-                      Enter Visa Type*
+                      Enter Visa Type&nbsp;*
                     </label>
                   </div>
                   <AnimatePresence mode="wait" initial={false}>

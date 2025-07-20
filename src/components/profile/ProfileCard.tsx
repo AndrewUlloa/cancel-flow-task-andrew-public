@@ -101,7 +101,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
               >
                 <div className="text-center space-y-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-green-800 mb-1">Want to continue your subscription?</h3>
+                    <h3 className="text-lg font-semibold text-green-800 mb-1">Want to continue your subscription?&nbsp;</h3>
                     <p className="text-sm text-green-700">
                       Reactivate now to keep your ${formattedPrice}/month price and avoid any setup hassle.
                     </p>

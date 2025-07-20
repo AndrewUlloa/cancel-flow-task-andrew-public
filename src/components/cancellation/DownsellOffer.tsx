@@ -37,7 +37,7 @@ const DownsellOffer: React.FC<DownsellOfferProps> = ({
           Wait! We have a special offer for you
         </h2>
         <p className="text-gray-600 mb-6">
-          Before you go, how about we give you <span className="font-semibold text-green-600">{formatPrice(savings)} off</span> your monthly subscription?
+          Before you go, how about we give you <span className="font-semibold text-green-600">{formatPrice(savings)} off</span> your monthly subscription?&nbsp;
         </p>
       </div>
 
