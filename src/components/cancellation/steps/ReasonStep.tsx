@@ -22,6 +22,7 @@ interface ReasonStepProps {
   onCompletionChange: (complete: boolean) => void;
   monthlyPrice: number; // Price in cents
   isOfferDisabled: boolean;
+  userHasFoundJob: boolean | null;
 }
 
 const ReasonStep: React.FC<ReasonStepProps> = ({
@@ -31,6 +32,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
   onCompletionChange,
   monthlyPrice,
   isOfferDisabled,
+  userHasFoundJob,
 }) => {
   const isReasonSelected = selectedReason !== null;
   const [showError, setShowError] = useState(false);
@@ -244,27 +246,31 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
               </motion.div>
             )}
           </AnimatePresence>
-          <Button
-            variant="primary"
-            className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            onClick={handleAcceptOfferClick}
-            disabled={isOfferDisabled}
-          >
-            <div className="flex flex-row justify-center items-center gap-1 text-white">
-              <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
-              <span>|</span>
-              <div className="flex flex-row items-end gap-1">
-                <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
-                <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
-                  ${originalPrice}
-                </span>
-              </div>
-            </div>
-          </Button>
-          {isOfferDisabled && (
-            <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
-              You have already claimed this offer in the current billing period.
-            </p>
+          {userHasFoundJob === false && (
+            <>
+              <Button
+                variant="primary"
+                className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                onClick={handleAcceptOfferClick}
+                disabled={isOfferDisabled}
+              >
+                <div className="flex flex-row justify-center items-center gap-1 text-white">
+                  <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
+                  <span>|</span>
+                  <div className="flex flex-row items-end gap-1">
+                    <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
+                    <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
+                      ${originalPrice}
+                    </span>
+                  </div>
+                </div>
+              </Button>
+              {isOfferDisabled && (
+                <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
+                  You have already claimed this offer in the current billing period.
+                </p>
+              )}
+            </>
           )}
         </div>
 

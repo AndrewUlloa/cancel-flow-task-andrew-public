@@ -266,8 +266,15 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const handleBack = () => {
     if (view === 'survey') {
       if (variant === 'B') {
-        changeView('keep-subscription');
+        if (userHasFoundJob) {
+          // If they found a job, they skipped the downsell. Go back to the start.
+          changeView('initial');
+        } else {
+          // Otherwise, they saw the downsell. Go back to it.
+          changeView('keep-subscription');
+        }
       } else {
+        // Variant A always goes back to the start from the survey.
         changeView('initial');
       }
     } else if (view === 'keep-subscription') {
@@ -349,8 +356,15 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                 <InitialStep onNext={(foundJob)=>{
                   setUserHasFoundJob(foundJob);
                   if (variant === 'B') {
-                    changeView('keep-subscription');
+                    if (foundJob) {
+                      // If they have a job in variant B, skip the downsell and go to the survey.
+                      changeView('survey');
+                    } else {
+                      // If they are still looking, show them the downsell offer.
+                      changeView('keep-subscription');
+                    }
                   } else {
+                    // Variant A always goes to the survey.
                     changeView('survey');
                   }
                 }} />
@@ -382,6 +396,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   onCompletionChange={setIsReasonStepComplete}
                   monthlyPrice={monthlyPrice}
                   isOfferDisabled={isOfferDisabled}
+                  userHasFoundJob={userHasFoundJob}
                 />
               )}
               {view === 'feedback' && variant !== 'B' && (

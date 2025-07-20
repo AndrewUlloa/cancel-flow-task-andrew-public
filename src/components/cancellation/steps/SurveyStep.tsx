@@ -172,7 +172,7 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
           </div>
         </div>
 
-        {variant === 'B' && (
+        {variant === 'B' && userHasFoundJob === false && (
           <div className="space-y-2">
             <AnimatePresence>
               {showError && (
