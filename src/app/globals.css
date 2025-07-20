@@ -214,8 +214,6 @@ html {
   /* Use CSS to automatically add non-breaking space before punctuation */
   h1, h2, h3, h4, h5, h6, p, span, div, label {
     /* This ensures better word breaking behavior around punctuation */
-    -webkit-hyphens: auto;
-    hyphens: auto;
     overflow-wrap: break-word;
   }
   
