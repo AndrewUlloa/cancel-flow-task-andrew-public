@@ -31,12 +31,16 @@ interface SubscriptionManagementProps {
   onUpdatePaymentMethod: () => void;
   onViewBillingHistory: () => void;
   onCancelSubscription: () => void;
+  isSubscriptionActive: boolean;
+  isCancelled?: boolean;
 }
 
 const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({
   onUpdatePaymentMethod,
   onViewBillingHistory,
-  onCancelSubscription
+  onCancelSubscription,
+  isSubscriptionActive,
+  isCancelled = false,
 }) => {
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
 
@@ -74,9 +78,10 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({
 
       {/* Collapsible Settings Content */}
       <div className={cn(collapsibleVariants({ isOpen: showAdvancedSettings }))}>
-        <div className="space-y-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-          <div>
-            <div className="space-y-3">
+        <div>
+          <div className="space-y-3">
+            {/* Payment method - only show for active subscriptions */}
+            {isSubscriptionActive && (
               <Button
                 variant="secondary"
                 onClick={onUpdatePaymentMethod}
@@ -87,16 +92,22 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({
                 </svg>
                 <span className="text-sm font-medium">Update payment method</span>
               </Button>
-              <Button
-                variant="secondary"
-                onClick={onViewBillingHistory}
-                className="w-full"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                <span className="text-sm font-medium">View billing history</span>
-              </Button>
+            )}
+            
+            {/* Billing history - always available */}
+            <Button
+              variant="secondary"
+              onClick={onViewBillingHistory}
+              className="w-full"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span className="text-sm font-medium">View billing history</span>
+            </Button>
+            
+            {/* Cancel/Cancelled status */}
+            {isSubscriptionActive && !isCancelled && (
               <Button
                 variant="danger"
                 onClick={onCancelSubscription}
@@ -107,7 +118,18 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({
                 </svg>
                 <span className="text-sm font-medium">Cancel Migrate Mate</span>
               </Button>
-            </div>
+            )}
+            
+            {isCancelled && (
+              <div className="w-full p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                <div className="flex items-center justify-center space-x-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-sm font-medium text-orange-800">Subscription cancelled</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

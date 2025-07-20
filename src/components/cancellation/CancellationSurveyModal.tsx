@@ -3,12 +3,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ModalLayout from './layouts/ModalLayout';
 import InitialStep from './steps/InitialStep';
 import SurveyStep from './steps/SurveyStep';
+import KeepSubscriptionStep from './steps/KeepSubscriptionStep';
 import FeedbackStep from './steps/FeedbackStep';
 import VisaHelpStep from './steps/VisaHelpStep';
 import CompletionStep from './steps/CompletionStep';
 import SharedImage from './SharedImage';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { useABTesting } from '@/hooks/useABTesting';
+import ReasonStep from './steps/ReasonStep';
+import CompletionStepB from './steps/CompletionStepB';
+import DiscountConfirmationStep from './steps/DiscountConfirmationStep';
+import { useCancellationFlow } from '@/hooks/useCancellationFlow';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -21,7 +27,11 @@ interface CancellationSurveyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBack: () => void;
-  onContinue?: (answers: SurveyAnswers) => void;
+  userId: string;
+  subscriptionId: string;
+  monthlyPrice: number;
+  currentPeriodEnd?: string;
+  isOfferDisabled: boolean;
 }
 
 const stepVariants = {
@@ -44,10 +54,13 @@ const stepVariants = {
 
 const stepOrder = {
   initial: 0,
-  survey: 1,
-  feedback: 2,
-  visaHelp: 3,
-  completion: 4,
+  'keep-subscription': 1,
+  survey: 2,
+  reason: 3,
+  'discount-confirmation': 3.5,
+  feedback: 4,
+  visaHelp: 5,
+  completion: 4, // For variant B, completion is after reason
 };
 
 // No variant calculation needed; image fills parent height.
@@ -56,44 +69,82 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   isOpen,
   onClose,
   onBack,
-  onContinue
+  userId,
+  subscriptionId,
+  monthlyPrice,
+  currentPeriodEnd,
+  isOfferDisabled,
 }) => {
-  const [answers, setAnswers] = useState<SurveyAnswers>({
-    foundJobWithMigrateMate: null,
-    rolesAppliedThroughMigrateMate: null,
-    companiesEmailedDirectly: null,
-    companiesInterviewedWith: null
-  });
-  // Tracks whether the user has already found a job (selected in the InitialStep). `null` indicates no selection yet.
-  const [hasFoundJob, setHasFoundJob] = useState<boolean | null>(null);
-  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion'>('initial');
+  const { variant } = useABTesting(userId);
+  const {
+    cancellationData,
+    setSurveyData,
+    confirmCancellation,
+    resetFlow,
+    acceptDownsell,
+  } = useCancellationFlow({ userId, subscriptionId, monthlyPrice, currentPeriodEnd });
+
+  const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation'>('initial');
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
-  const [feedback, setFeedback] = useState('');
-  const [providesLawyer, setProvidesLawyer] = useState<boolean | null>(null);
-  const [visaType, setVisaType] = useState('');
   const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
+  const [isSurveyStepComplete, setIsSurveyStepComplete] = useState(false);
+  const [cancellationReason, setCancellationReason] = useState<string | null>(null);
+  const [isReasonStepComplete, setIsReasonStepComplete] = useState(false);
+
+  // Prevent scrolling when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      // Store the current scroll position
+      const scrollY = window.scrollY;
+      
+      // Delay scroll prevention to not interfere with modal opening animation
+      const timeoutId = setTimeout(() => {
+        // Prevent scrolling
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
+      }, 50); // Small delay to let modal animation start
+      
+      return () => {
+        clearTimeout(timeoutId);
+        // Restore scrolling
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        
+        // Restore scroll position
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
       setView('initial');
-      setAnswers({
-        foundJobWithMigrateMate: null,
-        rolesAppliedThroughMigrateMate: null,
-        companiesEmailedDirectly: null,
-        companiesInterviewedWith: null
-      });
       setIsInitialRender(true);
-      setProvidesLawyer(null);
-      setHasFoundJob(null);
+      setShowCompletionHighlight(false);
+      setCancellationReason(null);
+      resetFlow();
     }
-  }, [isOpen]);
+  }, [isOpen, resetFlow]);
 
-  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion') => {
+  const changeView = (newView: 'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation') => {
     if (isInitialRender) {
       setIsInitialRender(false);
     }
-    setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
+    if (
+      (view === 'keep-subscription' && newView === 'survey') ||
+      (view === 'survey' && newView === 'reason') ||
+      (view === 'reason' && newView === 'feedback') ||
+      (view === 'survey' && newView === 'keep-subscription')
+    ) {
+      setDirection(1);
+    } else {
+      setDirection(stepOrder[newView] > stepOrder[view] ? 1 : -1);
+    }
     setView(newView);
   };
 
@@ -101,21 +152,14 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     key: K,
     value: SurveyAnswers[K]
   ) => {
-    setAnswers(prev => ({
-      ...prev,
-      [key]: prev[key] === value ? null : value
-    }));
+    setSurveyData({
+      [key]: cancellationData[key] === value ? null : value,
+    });
   };
 
   // The first survey question (foundJobWithMigrateMate) is only required if the user HAS found a job.
-  const isSurveyComplete = hasFoundJob === false
-    ? (
-        Object.entries(answers)
-          .filter(([key]) => key !== 'foundJobWithMigrateMate')
-          .every(([, value]) => value !== null)
-      )
-    : Object.values(answers).every(answer => answer !== null);
-  const isFeedbackComplete = feedback.trim().length >= 25;
+  // Note: isSurveyComplete is replaced by isSurveyStepComplete from the SurveyStep component
+  const isFeedbackComplete = (cancellationData.feedback || '').trim().length >= 25;
   const VALID_VISA_TYPES_RAW = [
     'H-1B', 'H-1B Cap Exempt', 'H-1B1', 'H-2A', 'H-2B', 'H-3',
     'L-1A', 'L-1B',
@@ -127,40 +171,48 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     'EB-1', 'EB-2', 'EB-3', 'EB-4', 'EB-5'
   ];
   const normalizeVisa=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
-  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa(visaType.trim()));
-  const isVisaHelpComplete = providesLawyer !== null && visaType.trim().length > 0 && isVisaValid;
+  const isVisaValid = VALID_VISA_TYPES_RAW.map(normalizeVisa).includes(normalizeVisa((cancellationData.visaType || '').trim()));
+  const isVisaHelpComplete = cancellationData.providesLawyer !== null && (cancellationData.visaType || '').trim().length > 0 && isVisaValid;
   const continueDisabled =
-    (view === 'survey' && !isSurveyComplete) ||
+    (view === 'survey' && !isSurveyStepComplete) ||
+    (view === 'reason' && !isReasonStepComplete) ||
     (view === 'feedback' && !isFeedbackComplete) ||
     (view === 'visaHelp' && !isVisaHelpComplete);
 
   const resetAllInputs = () => {
-    // Reset all form input states to their initial values
-    setAnswers({
-      foundJobWithMigrateMate: null,
-      rolesAppliedThroughMigrateMate: null,
-      companiesEmailedDirectly: null,
-      companiesInterviewedWith: null
-    });
-    setHasFoundJob(null);
-    setFeedback('');
-    setProvidesLawyer(null);
-    setVisaType('');
+    resetFlow();
     setView('initial');
     setIsInitialRender(true);
     setShowCompletionHighlight(false);
   };
 
   const handleContinue = () => {
-    if (view === 'survey') {
-      changeView('feedback');
+    if (view === 'keep-subscription') {
+      changeView('survey');
+    } else if (view === 'survey') {
+      if (variant === 'B') {
+        changeView('reason');
+      } else {
+        changeView('feedback');
+      }
+    } else if (view === 'reason') {
+      if (variant === 'B') {
+        setShowCompletionHighlight(true);
+        setTimeout(() => {
+          confirmCancellation(cancellationData);
+          changeView('completion');
+          setShowCompletionHighlight(false);
+        }, 800);
+      } else {
+        changeView('feedback');
+      }
     } else if (view === 'feedback') {
       changeView('visaHelp');
     } else if (view === 'visaHelp') {
       // Trigger a short visual highlight so the progress pill can turn green before leaving
       setShowCompletionHighlight(true);
       setTimeout(() => {
-        if(onContinue) onContinue(answers);
+        confirmCancellation(cancellationData);
         changeView('completion');
         setShowCompletionHighlight(false);
       }, 800); // 0.6s delay gives time for the pill animation
@@ -173,22 +225,95 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     onClose();
   };
 
-  const stepNumber = view === 'survey' ? 1 : view === 'feedback' ? 2 : view === 'visaHelp' ? 3 : null;
+  const handleAcceptOffer = async () => {
+    try {
+      await acceptDownsell();
+      setShowCompletionHighlight(true);
+      setTimeout(() => {
+        changeView('discount-confirmation');
+        setShowCompletionHighlight(false);
+      }, 800);
+    } catch {
+      // Error is already logged in the hook, no need to log again.
+      // You could potentially show a toast notification here.
+      console.log('UI received an error from acceptDownsell');
+    }
+  };
+
+
+
+  const stepNumber =
+    variant === 'B'
+      ? view === 'keep-subscription'
+        ? 1
+        : view === 'survey'
+          ? 2
+          : view === 'reason'
+            ? 3
+            : null
+      : view === 'survey'
+        ? 1
+        : view === 'feedback'
+          ? 2
+          : view === 'visaHelp'
+            ? 3
+            : null;
   const title = view === 'completion' ? "Subscription Cancelled" : "Subscription Cancellation";
 
   const handleBack = () => {
     if (view === 'survey') {
+      if (variant === 'B') {
+        changeView('keep-subscription');
+      } else {
+        changeView('initial');
+      }
+    } else if (view === 'keep-subscription') {
       changeView('initial');
-    } else if (view === 'feedback') {
+    } else if (view === 'reason') {
+      // Reset both local state and cancellation flow data when going back from reason step
+      setCancellationReason(null);
+      setSurveyData({ reason: undefined, reasonDetail: undefined });
       changeView('survey');
+    } else if (view === 'feedback') {
+      if (variant === 'B') {
+        changeView('reason');
+      } else {
+        changeView('survey');
+      }
     } else if (view === 'visaHelp') {
       changeView('feedback');
+    } else if (view === 'discount-confirmation') {
+      // Go back to the step where the offer was accepted
+      if (variant === 'B') {
+        if (cancellationReason) {
+          changeView('reason');
+        } else {
+          changeView('survey');
+        }
+      } else {
+        changeView('keep-subscription');
+      }
+    } else if (view === 'completion' && variant === 'B') {
+      changeView('reason');
     } else {
       onBack();
     }
   };
 
   const isComplete = view === 'completion';
+
+  // Determine CTA button classes for shared button
+  const baseBtn = 'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]';
+  const buttonClasses = cn(
+    baseBtn,
+    view === 'keep-subscription'
+      ? 'bg-[#white] text-[#62605c] border-2 border-[#e6e6e6] hover:bg-brand-primary-hover hover:text-white hover:border-brand-primary-hover hover:border-none'
+      : continueDisabled
+        ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
+        : isSurveyStepComplete
+        ? 'bg-[var(--Theme-Danger)] text-white hover:bg-red-700'
+        : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
+  );
 
   return (
     <ModalLayout
@@ -219,46 +344,66 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             >
               {view === 'initial' && (
                 <InitialStep onNext={(foundJob)=>{
-                  setHasFoundJob(foundJob);
-                  // If the user hasn't found a job, pre-select "no" for the follow-up question so validation passes.
-                  if(!foundJob){
-                    setAnswers(prev=>({
-                      ...prev,
-                      foundJobWithMigrateMate: 'no'
-                    }));
+                  setSurveyData({ foundJobWithMigrateMate: foundJob ? null : 'no' });
+                  if (variant === 'B') {
+                    changeView('keep-subscription');
                   } else {
-                    // Reset to ensure the user answers explicitly when they have found a job
-                    setAnswers(prev=>({
-                      ...prev,
-                      foundJobWithMigrateMate: null
-                    }));
+                    changeView('survey');
                   }
-                  changeView('survey');
                 }} />
+              )}
+              {view === 'keep-subscription' && (
+                <KeepSubscriptionStep
+                  onAcceptOffer={handleAcceptOffer}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
+                />
               )}
               {view === 'survey' && (
                 <SurveyStep
-                  answers={answers}
+                  answers={cancellationData}
                   onAnswer={handleAnswer}
-                  hasFoundJob={hasFoundJob}
+                  onAcceptOffer={handleAcceptOffer}
+                  variant={variant}
+                  onCompletionChange={setIsSurveyStepComplete}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
                 />
               )}
-              {view === 'feedback' && (
+              {view === 'reason' && variant === 'B' && (
+                <ReasonStep
+                  selectedReason={cancellationData.reason || null}
+                  onReasonSelect={(reason, detail) => setSurveyData({ reason, reasonDetail: detail })}
+                  onAcceptOffer={handleAcceptOffer}
+                  onCompletionChange={setIsReasonStepComplete}
+                  monthlyPrice={monthlyPrice}
+                  isOfferDisabled={isOfferDisabled}
+                />
+              )}
+              {view === 'feedback' && variant !== 'B' && (
                 <FeedbackStep
-                  feedback={feedback}
-                  setFeedback={setFeedback}
+                  feedback={cancellationData.feedback || ''}
+                  setFeedback={(feedback) => setSurveyData({ feedback })}
                 />
               )}
-              {view === 'visaHelp' && (
+              {view === 'visaHelp' && variant !== 'B' && (
                 <VisaHelpStep
-                  providesLawyer={providesLawyer}
-                  setProvidesLawyer={val => setProvidesLawyer(val)}
-                  visaType={visaType}
-                  setVisaType={setVisaType}
+                  providesLawyer={cancellationData.providesLawyer === undefined ? null : cancellationData.providesLawyer}
+                  setProvidesLawyer={(val) => setSurveyData({ providesLawyer: val })}
+                  visaType={cancellationData.visaType || ''}
+                  setVisaType={(visaType) => setSurveyData({ visaType })}
+                  foundJobWithMigrateMate={cancellationData.foundJobWithMigrateMate}
                 />
+              )}
+              {view === 'discount-confirmation' && (
+                <DiscountConfirmationStep userId={userId} />
               )}
               {view === 'completion' && (
-                <CompletionStep />
+                variant === 'B' ? (
+                  <CompletionStepB onBackToJobs={handleFinish} currentPeriodEnd={cancellationData.currentPeriodEnd} />
+                ) : (
+                  <CompletionStep providesLawyer={cancellationData.providesLawyer || null} />
+                )
               )}
             </motion.div>
           </AnimatePresence>
@@ -267,38 +412,89 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       </div>
 
       {/* Shared Continue Button */}
-      {view !== 'initial' && (
+      {view !== 'initial' && !(variant === 'B' && view === 'completion') && view !== 'discount-confirmation' && (
         <>
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
             <Button
-              onClick={view === 'completion' ? handleFinish : handleContinue}
-              disabled={continueDisabled}
-              className={cn(
-                'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-                continueDisabled
-                  ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
-                  : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
-              )}
+              onClick={
+                view === 'completion'
+                  ? handleFinish
+                  : view === 'reason' && !isReasonStepComplete
+                  ? () => {}
+                  : handleContinue
+              }
+              disabled={continueDisabled && view !== 'reason'}
+              className={buttonClasses}
             >
-              {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+              {view === 'completion'
+                ? 'Finish'
+                : view === 'visaHelp'
+                ? 'Complete cancellation'
+                : view === 'keep-subscription'
+                ? 'No thanks'
+                : view === 'reason'
+                ? 'Complete cancellation'
+                : 'Continue'}
             </Button>
           </div>
 
           {/* Mobile (sticks to bottom) */}
-          <div className="sm:hidden bg-white  w-full mt-3">
+          <div className="sm:hidden bg-white w-full mt-3">
             <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
               <Button
-                onClick={view === 'completion' ? handleFinish : handleContinue}
-                disabled={continueDisabled}
-                className={cn(
-                  'w-full h-10 rounded-lg text-[16px] font-semibold tracking-[-0.02em] leading-[100%]',
-                  continueDisabled
-                    ? 'bg-warm-gray-300 text-warm-gray-500 cursor-not-allowed'
-                    : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
-                )}
+                onClick={
+                  view === 'completion'
+                    ? handleFinish
+                    : view === 'reason' && !isReasonStepComplete
+                    ? () => {}
+                    : handleContinue
+                }
+                disabled={continueDisabled && view !== 'reason'}
+                className={buttonClasses}
               >
-                {view === 'completion' ? 'Finish' : view === 'visaHelp' ? 'Complete cancellation' : 'Continue'}
+                {view === 'completion'
+                  ? 'Finish'
+                  : view === 'visaHelp'
+                  ? 'Complete cancellation'
+                  : view === 'keep-subscription'
+                  ? 'No thanks'
+                  : view === 'reason'
+                  ? 'Complete cancellation'
+                  : 'Continue'}
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Special button for discount confirmation */}
+      {view === 'discount-confirmation' && (
+        <>
+          {/* Desktop */}
+          <div className="hidden sm:block w-full mt-4">
+            <Button
+              onClick={() => {
+                resetAllInputs();
+                onClose();
+              }}
+              className="w-full h-10 rounded-lg bg-[#996eff] hover:bg-[#7b40fc] text-white text-[16px] font-semibold tracking-[-0.02em] leading-[100%]"
+            >
+              Land your dream role
+            </Button>
+          </div>
+
+          {/* Mobile (sticks to bottom) */}
+          <div className="sm:hidden bg-white w-full mt-3">
+            <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
+              <Button
+                onClick={() => {
+                  resetAllInputs();
+                  onClose();
+                }}
+                className="w-full h-10 rounded-lg bg-[#996eff] hover:bg-[#7b40fc] text-white text-[16px] font-semibold tracking-[-0.02em] leading-[100%]"
+              >
+                Land your dream role
               </Button>
             </div>
           </div>
