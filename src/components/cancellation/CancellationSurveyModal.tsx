@@ -92,6 +92,35 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [cancellationReason, setCancellationReason] = useState<string | null>(null);
   const [isReasonStepComplete, setIsReasonStepComplete] = useState(false);
 
+  // Prevent scrolling when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      // Store the current scroll position
+      const scrollY = window.scrollY;
+      
+      // Delay scroll prevention to not interfere with modal opening animation
+      const timeoutId = setTimeout(() => {
+        // Prevent scrolling
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
+      }, 50); // Small delay to let modal animation start
+      
+      return () => {
+        clearTimeout(timeoutId);
+        // Restore scrolling
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        
+        // Restore scroll position
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) {
       setView('initial');
