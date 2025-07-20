@@ -16,6 +16,7 @@ interface SurveyStepProps {
   onCompletionChange: (isComplete: boolean) => void;
   monthlyPrice: number; // Price in cents
   isOfferDisabled: boolean;
+  userHasFoundJob: boolean | null;
 }
 
 const optionButtonVariants = cva(
@@ -30,16 +31,24 @@ const optionButtonVariants = cva(
   }
 );
 
-const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffer, variant, onCompletionChange, monthlyPrice, isOfferDisabled }) => {
+const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffer, variant, onCompletionChange, monthlyPrice, isOfferDisabled, userHasFoundJob }) => {
   const [showError, setShowError] = useState(false);
 
   const originalPrice = monthlyPrice / 100;
   const discountedPrice = originalPrice / 2;
 
-  const isSurveyComplete =
-    answers.rolesAppliedThroughMigrateMate !== null &&
-    answers.companiesEmailedDirectly !== null &&
-    answers.companiesInterviewedWith !== null;
+  const isSurveyComplete = userHasFoundJob === true
+    ? // If user found a job: 4 questions (including foundJobWithMigrateMate)
+      answers.foundJobWithMigrateMate !== null &&
+      answers.rolesAppliedThroughMigrateMate !== null &&
+      answers.companiesEmailedDirectly !== null &&
+      answers.companiesInterviewedWith !== null
+    : userHasFoundJob === false
+    ? // If user hasn't found a job: 3 questions (excluding foundJobWithMigrateMate)
+      answers.rolesAppliedThroughMigrateMate !== null &&
+      answers.companiesEmailedDirectly !== null &&
+      answers.companiesInterviewedWith !== null
+    : false; // If userHasFoundJob is null, not complete
 
   useEffect(() => {
     onCompletionChange(isSurveyComplete);
@@ -80,6 +89,28 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
 
         {/* Questions */}
         <div className="space-y-6 sm:space-y-9">
+          {/* Question 1: Only show if user has found a job */}
+          {userHasFoundJob === true && (
+            <div className="space-y-3 sm:space-y-4">
+              <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">
+                Did you find your job through Migrate Mate?*
+              </h3>
+              <div className="flex gap-2 h-[30px]">
+                {['yes', 'no'].map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => handleAnswerClick('foundJobWithMigrateMate', option as SurveyOption)}
+                    className={cn(optionButtonVariants({
+                      selected: answers.foundJobWithMigrateMate === option
+                    }), 'rounded-[4px] h-[30px] px-6')}
+                  >
+                    {option === 'yes' ? 'Yes' : 'No'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Question 2 */}
           <div className="space-y-3 sm:space-y-4">
             <h3 className="text-[16px] font-semibold text-[#62605c] tracking-[-0.8px] leading-[21px]">

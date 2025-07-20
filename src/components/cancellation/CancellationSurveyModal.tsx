@@ -85,6 +85,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   } = useCancellationFlow({ userId, subscriptionId, monthlyPrice, currentPeriodEnd });
 
   const [view, setView] = useState<'initial' | 'survey' | 'feedback' | 'visaHelp' | 'completion' | 'keep-subscription' | 'reason' | 'discount-confirmation'>('initial');
+  const [userHasFoundJob, setUserHasFoundJob] = useState<boolean | null>(null);
   const [direction, setDirection] = useState(1);
   const [isInitialRender, setIsInitialRender] = useState(true);
   const [showCompletionHighlight, setShowCompletionHighlight] = useState(false);
@@ -127,6 +128,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       setIsInitialRender(true);
       setShowCompletionHighlight(false);
       setCancellationReason(null);
+      setUserHasFoundJob(null);
       resetFlow();
     }
   }, [isOpen, resetFlow]);
@@ -184,6 +186,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     setView('initial');
     setIsInitialRender(true);
     setShowCompletionHighlight(false);
+    setUserHasFoundJob(null);
   };
 
   const handleContinue = () => {
@@ -344,7 +347,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
             >
               {view === 'initial' && (
                 <InitialStep onNext={(foundJob)=>{
-                  setSurveyData({ foundJobWithMigrateMate: foundJob ? null : 'no' });
+                  setUserHasFoundJob(foundJob);
                   if (variant === 'B') {
                     changeView('keep-subscription');
                   } else {
@@ -368,6 +371,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
                   onCompletionChange={setIsSurveyStepComplete}
                   monthlyPrice={monthlyPrice}
                   isOfferDisabled={isOfferDisabled}
+                  userHasFoundJob={userHasFoundJob}
                 />
               )}
               {view === 'reason' && variant === 'B' && (
