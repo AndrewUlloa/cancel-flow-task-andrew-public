@@ -146,7 +146,7 @@ const VisaHelpStep: React.FC<VisaHelpStepProps> = ({ providesLawyer, setProvides
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="space-y-4 pt-2 overflow-hidden"
+                className="space-y-4 pt-2"
               >
                   <p className="text-[20px] font-medium text-warm-gray-800">
                     {introText}
