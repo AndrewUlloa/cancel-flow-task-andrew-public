@@ -69,7 +69,7 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
       </div>
 
       {/* Mobile bottom CTA container */}
-      <div className="sm:hidden bg-white shadow-[0px_-4px_4px_0px_rgba(0,0,0,0.05)] w-full">
+      <div className="sm:hidden bg-white w-full">
         <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
           <Button
             variant="secondary"
