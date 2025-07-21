@@ -115,6 +115,11 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
         reason: cancellationData.reason || 'Not specified',
         reasonDetail: cancellationData.reasonDetail,
         offeredDiscountPrice: downsellPrice,
+        // Pass all collected survey data
+        foundJobWithMigrateMate: cancellationData.foundJobWithMigrateMate,
+        rolesAppliedThroughMigrateMate: cancellationData.rolesAppliedThroughMigrateMate,
+        companiesEmailedDirectly: cancellationData.companiesEmailedDirectly,
+        companiesInterviewedWith: cancellationData.companiesInterviewedWith,
       });
       setCancellationData(prev => ({ ...prev, acceptedDownsell: true }));
     } catch (err) {
@@ -134,38 +139,41 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
     updateStep('confirmation');
   }, [updateStep]);
 
-  const confirmCancellation = useCallback(async (data: CancellationData) => {
-    setIsProcessing(true);
-    setError(null);
+  const confirmCancellation = useCallback(
+    async (data: CancellationData) => {
+      setIsProcessing(true);
+      setError(null);
 
-    try {
-      console.log('Starting cancellation process with data:', data); // Added for debugging
-      const finalData: CreateCancellationParams = {
-        ...data,
-        reason: data.reason || 'Not specified',
-        feedback: data.feedback ? sanitizeInput(data.feedback) : undefined,
-        visaType: data.visaType ? sanitizeInput(data.visaType) : undefined,
-      };
+      try {
+        console.log('Starting cancellation process with data:', data); // Added for debugging
+        const finalData: CreateCancellationParams = {
+          ...data,
+          reason: data.reason || 'Not specified',
+          feedback: data.feedback ? sanitizeInput(data.feedback) : undefined,
+          visaType: data.visaType ? sanitizeInput(data.visaType) : undefined,
+        };
 
-      const validationErrors = validateCancellationInput(finalData);
-      if (validationErrors.length > 0) {
-        console.error('Validation errors:', validationErrors); // Added for debugging
-        throw new Error(validationErrors.join(', '));
+        const validationErrors = validateCancellationInput(finalData);
+        if (validationErrors.length > 0) {
+          console.error('Validation errors:', validationErrors); // Added for debugging
+          throw new Error(validationErrors.join(', '));
+        }
+
+        console.log('Submitting sanitized data to service:', finalData); // Added for debugging
+        await processCancellation(finalData);
+
+        console.log('Cancellation process completed successfully.'); // Added for debugging
+        setIsProcessing(false);
+        updateStep('completed');
+      } catch (err) {
+        console.error('Cancellation process failed:', err);
+        const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
+        setError(errorMessage);
+        setIsProcessing(false);
+        throw err;
       }
-
-      console.log('Submitting sanitized data to service:', finalData); // Added for debugging
-      await processCancellation(finalData);
-
-      console.log('Cancellation process completed successfully.'); // Added for debugging
-      setIsProcessing(false);
-      updateStep('completed');
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
-      console.error('Error in confirmCancellation:', errorMessage); // Added for debugging
-      setError(`Failed to cancel subscription: ${errorMessage}`);
-      setIsProcessing(false);
-    }
-  }, [updateStep]);
+    }, [updateStep]
+  );
 
   const resetFlow = useCallback(() => {
     setCancellationData({

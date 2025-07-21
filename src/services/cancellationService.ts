@@ -185,7 +185,7 @@ export const processDownsellAcceptance = async (params: {
   reason: string;
   reasonDetail?: string;
   offeredDiscountPrice: number;
-}): Promise<{
+} & Partial<SurveyAnswers>): Promise<{
   cancellation: CancellationRecord;
   subscription: SubscriptionRecord;
 }> => {
@@ -193,10 +193,10 @@ export const processDownsellAcceptance = async (params: {
     const cancellation = await createCancellation({
       ...params,
       acceptedDownsell: true,
-      foundJobWithMigrateMate: null,
-      rolesAppliedThroughMigrateMate: null,
-      companiesEmailedDirectly: null,
-      companiesInterviewedWith: null,
+      foundJobWithMigrateMate: params.foundJobWithMigrateMate || null,
+      rolesAppliedThroughMigrateMate: params.rolesAppliedThroughMigrateMate || null,
+      companiesEmailedDirectly: params.companiesEmailedDirectly || null,
+      companiesInterviewedWith: params.companiesInterviewedWith || null,
     });
 
     const { data: updatedSubscription, error } = await supabase

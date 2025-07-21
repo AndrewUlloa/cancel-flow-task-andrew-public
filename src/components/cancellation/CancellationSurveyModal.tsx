@@ -436,13 +436,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           {/* Desktop */}
           <div className="hidden sm:block w-full mt-4">
             <Button
-              onClick={
-                view === 'completion'
-                  ? handleFinish
-                  : view === 'reason' && !isReasonStepComplete
-                  ? () => {}
-                  : handleContinue
-              }
+              onClick={() => {
+                if (view === 'completion') {
+                  handleFinish();
+                } else if (!(view === 'reason' && !isReasonStepComplete)) {
+                  handleContinue();
+                }
+              }}
               disabled={continueDisabled && view !== 'reason'}
               className={buttonClasses}
             >
@@ -462,13 +462,13 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
           <div className="sm:hidden bg-white w-full mt-3">
             <div className="flex flex-col gap-2 items-center justify-end py-3 px-3 w-full">
               <Button
-                onClick={
-                  view === 'completion'
-                    ? handleFinish
-                    : view === 'reason' && !isReasonStepComplete
-                    ? () => {}
-                    : handleContinue
-                }
+                onClick={() => {
+                  if (view === 'completion') {
+                    handleFinish();
+                  } else if (!(view === 'reason' && !isReasonStepComplete)) {
+                    handleContinue();
+                  }
+                }}
                 disabled={continueDisabled && view !== 'reason'}
                 className={buttonClasses}
               >

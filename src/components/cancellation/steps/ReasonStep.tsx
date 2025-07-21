@@ -89,6 +89,13 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
     }
   };
 
+  const handleTextDetailChange = (newDetail: string) => {
+    setDetail(newDetail);
+    if (selectedReason) {
+      onReasonSelect(selectedReason, newDetail);
+    }
+  };
+
   const handlePriceBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     // If focus is moving to another element within our component, do nothing.
     // Let the other element's event handlers manage the state.
@@ -339,7 +346,7 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
                     id="detail-text"
                     rows={4}
                     value={detail}
-                    onChange={(e) => handleDetailChange(e.target.value)}
+                    onChange={(e) => handleTextDetailChange(e.target.value)}
                     className="peer w-full border border-[#62605c] rounded-lg px-3 pt-4 pb-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#8952fc] text-warm-gray-800 placeholder-transparent transition-all duration-300 ease-out"
                     placeholder=" "
                   />
