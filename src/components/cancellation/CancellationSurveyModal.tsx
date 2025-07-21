@@ -244,7 +244,9 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   };
 
   const handleModalClose = () => {
-    if (hasUnsavedData()) {
+    // Only warn about lost progress if the user hasn't completed the flow yet
+    const warnViews = ['initial', 'completion', 'discount-confirmation'];
+    if (!warnViews.includes(view) && hasUnsavedData()) {
       toast.info('Progress not saved', {
         description: 'Your answers will be lost. You can restart the cancellation anytime from your profile.'
       });
