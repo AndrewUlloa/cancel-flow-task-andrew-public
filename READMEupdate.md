@@ -104,3 +104,65 @@ The final phase of the project was the most challenging and, ultimately, the mos
 - **Achievement:** Successfully diagnosing and resolving these environment-specific issues was a major achievement. It demonstrated a deep understanding of the full stack, from front-end code to back-end security policies, and resulted in a secure, robust, and correctly configured production application.
 
 This journey—from UI implementation to back-end security debugging—encapsulates the end-to-end process of building a modern, production-ready web application.
+
+## Recent Enhancements & Security Hardening (July 2025)
+
+### 1. Bug-fixes & Data-integrity
+
+- **ReasonStep free-text support** – introduced `handleTextDetailChange` so non-numeric details (e.g. “Hiring freeze”) are captured and persisted.
+- **Fresh-state Promise execution** –
+  - `confirmCancellation` now receives the current `cancellationData` object as a parameter, eliminating stale-closure issues.
+  - The shared _Continue_ button creates a new anonymous `onClick` on every render, guaranteeing it references the latest state.
+- **Downsell branch parity** – `processDownsellAcceptance` now forwards **all** survey & reason fields to `createCancellation`, ensuring the discount path records the same analytics as the regular cancellation flow.
+
+### 2. Database utilities
+
+- **Reset script** – quick wipe for demos:
+  ```sql
+  TRUNCATE TABLE cancellations;
+  UPDATE subscriptions
+     SET monthly_price = original_monthly_price,
+         status        = 'active';
+  ```
+- **Column-order views** – created `vw_cancellations_ordered`, `vw_subscriptions_ordered`, and `vw_users_ordered` to present data in the exact order users complete the flow (id → meta → discount → reason → survey → visa).
+
+### 3. Additional Security Layers Now Active
+
+1. **RLS “service-only” policy** – now enforced in production; the public anon key cannot access data, only the backend _service_role_ key can.
+2. **CHECK constraints** – live in the database, preventing oversized text and negative/zero discount prices:
+   ```sql
+   ALTER TABLE cancellations
+     ADD CONSTRAINT chk_reason_len        CHECK (char_length(reason)  <= 500),
+     ADD CONSTRAINT chk_feedback_len      CHECK (char_length(feedback) <= 2000),
+     ADD CONSTRAINT chk_discount_positive CHECK (offered_discount_price IS NULL
+                                                OR offered_discount_price > 0);
+   ```
+3. **Immutable audit columns** – `created_at` is locked by trigger; `updated_at` auto-stamps on every UPDATE, providing a tamper-evident audit trail.
+4. **CSP header & basic rate-limiting** are now shipped in `next.config.ts` and the Vercel Edge middleware.
+
+### 4. Why two discount columns?
+
+| Column                                | Purpose                                                                                                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted_downsell` (bool)            | Records the user’s decision – `true` only when they click **Get 50 % off**.                                                                                     |
+| `offered_discount_price` (int, cents) | Stores the _exact_ price shown (e.g. 1250 cents for $12.50). Enables future A/B tests with varying percentages and clean analytics, even for users who decline. |
+
+### 5. Status lifecycle recap
+
+- **active** → normal billing.
+- **pending_cancellation** → user has cancelled but keeps access until `current_period_end`; can still reactivate.
+- **cancelled** → nightly job flips pending rows once the grace period elapses.
+
+These updates close data-loss gaps, tighten security, and provide operational scripts that make the demo repeatable while moving the codebase closer to production readiness.
+
+### 6. Why all Supabase calls are **server-side** (no client-side fetching)
+
+Even though the app is a SPA-style experience, every database interaction happens in React Server Components or API helpers, never in the browser. Reasons:
+
+1. **Keep the `service_role` key secret** – it bypasses RLS; exposing it via JS would grant every visitor DBA rights. By fetching only server-side we can load the key from environment variables and never ship it over the wire.
+2. **RLS is simpler without auth** – until proper JWT auth is added, the browser has no secure identity. Server-side calls let us enforce `auth.role() = 'service_role'` while the public anon key is locked out entirely.
+3. **Smaller bundle & faster Cold-Start** – no Supabase client or network negotiation in the browser; the modal feels instant.
+4. **Unified error handling** – promises resolve/reject once on the server, feeding back a clean UI state rather than juggling retries in the client.
+5. **Future-proof for Edge Functions** – when auth is introduced we can swap the service-role calls for Row-Level-Secure RPCs without rewriting the front-end.
+
+In short, server-side fetching keeps secrets safe, reduces attack surface, and maintains a clear separation of concerns while the demo runs on mock users.
