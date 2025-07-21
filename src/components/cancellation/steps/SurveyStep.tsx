@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { SurveyAnswers } from '../CancellationSurveyModal';
 import { Variant } from '@/hooks/useABTesting';
 import Button from '@/components/ui/Button';
-import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 
 type SurveyOption = 'yes' | 'no' | '0' | '1-5' | '6-20' | '20+' | '1-2' | '3-5' | '5+';
 
@@ -60,6 +60,9 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
       onAcceptOffer();
     } else {
       setShowError(true);
+      toast.error('Please complete the survey', {
+        description: 'Mind letting us know why you\'re cancelling? It helps us understand your experience and improve the platform.'
+      });
     }
   };
 
@@ -174,46 +177,35 @@ const SurveyStep: React.FC<SurveyStepProps> = ({ answers, onAnswer, onAcceptOffe
 
         {variant === 'B' && userHasFoundJob === false && (
           <div className="space-y-2">
-            <AnimatePresence>
-              {showError && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-red-600 text-xs text-center p-2 rounded-md bg-red-100 border border-red-300"
+            {userHasFoundJob === false && (
+              <>
+                <Button
+                  variant="primary"
+                  className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                  onClick={handleAcceptOfferClick}
+                  disabled={isOfferDisabled}
                 >
-                  Mind letting us know why you’re cancelling?
-                  <br />
-                  It helps us understand your experience and improve the platform.{'\u00A0'}*
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <Button
-              variant="primary"
-              className="w-full h-10 rounded-lg bg-[#4abf71] hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
-              onClick={handleAcceptOfferClick}
-              disabled={isOfferDisabled}
-            >
-              <div className="flex flex-row justify-center items-center gap-1 text-white">
-                <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
-                <span>|</span>
-                <div className="flex flex-row items-end gap-1">
-                  <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
-                  <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
-                    ${originalPrice}
-                  </span>
-                </div>
-              </div>
-            </Button>
-            {isOfferDisabled ? (
-              <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
-                You have already claimed this offer in the current billing period.
-              </p>
-            ) : (
-              <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
-                You won&apos;t be charged until your next billing date.
-              </p>
+                  <div className="flex flex-row justify-center items-center gap-1 text-white">
+                    <span className="text-[16px] font-semibold tracking-[-0.02em] leading-none">Get 50% off</span>
+                    <span>|</span>
+                    <div className="flex flex-row items-end gap-1">
+                      <span className="text-[16px] font-semibold leading-none tracking-[-0.02em]">${discountedPrice.toFixed(2)}</span>
+                      <span className="line-through text-white/50 text-xs font-normal tracking-[-0.02em] leading-none">
+                        ${originalPrice}
+                      </span>
+                    </div>
+                  </div>
+                </Button>
+                {isOfferDisabled ? (
+                  <p className="text-xs text-center text-gray-500 italic tracking-[-0.6px]">
+                    You have already claimed this offer in the current billing period.
+                  </p>
+                ) : (
+                  <p className="text-xs text-center text-[#62605c] italic tracking-[-0.6px]">
+                    You won&apos;t be charged until your next billing date.
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}

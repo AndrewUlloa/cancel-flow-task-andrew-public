@@ -15,6 +15,7 @@ import ReasonStep from './steps/ReasonStep';
 import CompletionStepB from './steps/CompletionStepB';
 import DiscountConfirmationStep from './steps/DiscountConfirmationStep';
 import { useCancellationFlow } from '@/hooks/useCancellationFlow';
+import { toast } from 'sonner';
 
 export interface SurveyAnswers {
   foundJobWithMigrateMate: 'yes' | 'no' | null;
@@ -222,8 +223,32 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     }
   };
 
+  const hasUnsavedData = () => {
+    return view !== 'initial' && (
+      cancellationData.reason ||
+      cancellationData.reasonDetail ||
+      cancellationData.feedback ||
+      cancellationData.foundJobWithMigrateMate ||
+      cancellationData.rolesAppliedThroughMigrateMate ||
+      cancellationData.companiesEmailedDirectly ||
+      cancellationData.companiesInterviewedWith ||
+      cancellationData.providesLawyer !== undefined ||
+      cancellationData.visaType
+    );
+  };
+
   const handleFinish = () => {
     // Reset all inputs before closing - following web HCI best practices
+    resetAllInputs();
+    onClose();
+  };
+
+  const handleModalClose = () => {
+    if (hasUnsavedData()) {
+      toast.info('Progress not saved', {
+        description: 'Your answers will be lost. You can restart the cancellation anytime from your profile.'
+      });
+    }
     resetAllInputs();
     onClose();
   };
@@ -328,7 +353,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   return (
     <ModalLayout
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleModalClose}
       onBack={handleBack}
       title={title}
       stepNumber={stepNumber}

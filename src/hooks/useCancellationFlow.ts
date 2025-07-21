@@ -8,6 +8,7 @@ import {
   processDownsellAcceptance,
 } from '@/services/cancellationService';
 import { SurveyAnswers } from '@/components/cancellation/CancellationSurveyModal';
+import { toast } from 'sonner';
 
 export type CancellationStep = 'reason-selection' | 'downsell-offer' | 'confirmation' | 'completed';
 
@@ -122,14 +123,20 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
         companiesInterviewedWith: cancellationData.companiesInterviewedWith,
       });
       setCancellationData(prev => ({ ...prev, acceptedDownsell: true }));
+      toast.success('Discount applied successfully!', {
+        description: `Your subscription is now $${(downsellPrice / 100).toFixed(2)}/month. You won't be charged until your next billing date.`
+      });
     } catch (err) {
       console.error('Failed to process downsell:', err);
-      setError('Failed to process downsell. Please try again.');
-      throw err; // Re-throw the error to be caught by the UI
+      const errorMessage = err instanceof Error ? err.message : 'Failed to apply discount';
+      toast.error('Failed to apply discount', {
+        description: errorMessage
+      });
+      setError(errorMessage);
     } finally {
       setIsProcessing(false);
     }
-  }, [cancellationData, downsellPrice]);
+  }, [cancellationData, downsellPrice, setCancellationData]);
 
   const declineDownsell = useCallback(() => {
     setCancellationData(prev => ({
@@ -145,7 +152,7 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
       setError(null);
 
       try {
-        console.log('Starting cancellation process with data:', data); // Added for debugging
+        console.log('Starting cancellation process with data:', data);
         const finalData: CreateCancellationParams = {
           ...data,
           reason: data.reason || 'Not specified',
@@ -155,19 +162,28 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
 
         const validationErrors = validateCancellationInput(finalData);
         if (validationErrors.length > 0) {
-          console.error('Validation errors:', validationErrors); // Added for debugging
+          console.error('Validation errors:', validationErrors);
+          toast.error('Please check your information', {
+            description: validationErrors.join(', ')
+          });
           throw new Error(validationErrors.join(', '));
         }
 
-        console.log('Submitting sanitized data to service:', finalData); // Added for debugging
+        console.log('Submitting sanitized data to service:', finalData);
         await processCancellation(finalData);
 
-        console.log('Cancellation process completed successfully.'); // Added for debugging
+        console.log('Cancellation process completed successfully.');
+        toast.success('Subscription cancelled successfully', {
+          description: 'Your cancellation has been processed and you\'ll receive access until your billing period ends.'
+        });
         setIsProcessing(false);
         updateStep('completed');
       } catch (err) {
         console.error('Cancellation process failed:', err);
         const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
+        toast.error('Failed to process cancellation', {
+          description: errorMessage
+        });
         setError(errorMessage);
         setIsProcessing(false);
         throw err;

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import Button from '@/components/ui/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const reasons = [
   'Too expensive',
@@ -76,6 +77,9 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
       onAcceptOffer();
     } else {
       setShowError(true);
+      toast.error('Please select a reason', {
+        description: 'To help us understand your experience, please select a reason for cancelling.'
+      });
     }
   };
 
@@ -395,19 +399,6 @@ const ReasonStep: React.FC<ReasonStepProps> = ({
 
         {/* Action Buttons */}
         <div className="space-y-2 !mt-8">
-          <AnimatePresence>
-            {showError && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="text-red-600 text-xs text-center p-2 rounded-md bg-red-100 border border-red-300"
-              >
-                To help us understand your experience, please select a reason for cancelling*
-              </motion.div>
-            )}
-          </AnimatePresence>
           {userHasFoundJob === false && (
             <>
               <Button
