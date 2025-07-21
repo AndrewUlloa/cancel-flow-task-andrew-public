@@ -166,3 +166,37 @@ Even though the app is a SPA-style experience, every database interaction happen
 5. **Future-proof for Edge Functions** – when auth is introduced we can swap the service-role calls for Row-Level-Secure RPCs without rewriting the front-end.
 
 In short, server-side fetching keeps secrets safe, reduces attack surface, and maintains a clear separation of concerns while the demo runs on mock users.
+
+### 7. Comprehensive User Feedback System (Toast Notifications)
+
+To deliver on the promise that "users get clean feedback when anything fails," we implemented a complete toast notification system using Sonner that provides immediate, contextual feedback for every user action.
+
+**Implementation highlights:**
+
+- **Styled to match design system** – custom colors, fonts, and spacing that align with the existing component library (`#8952fc` primary, `#4ABF71` success, etc.)
+- **Positioned top-center** with 4-second duration and close buttons for optimal user control
+- **Network-aware error handling** – distinguishes between timeout, connectivity, and database errors with specific, actionable messages
+
+**Coverage across the entire flow:**
+
+1. **Success notifications:**
+   - Subscription cancellation completed with access period details
+   - Discount application with new pricing confirmation
+2. **Validation feedback:**
+   - Survey completion requirements ("Mind letting us know why you're cancelling?")
+   - Reason selection prompts ("Please select a reason to help us understand")
+3. **Network & database errors:**
+   - Connection timeouts: "Database connection timeout. Please check your internet connection"
+   - General database failures: "Failed to save your cancellation request"
+   - Discount application issues: "Your discount could not be applied"
+4. **UX protection:**
+   - Progress loss warning when closing modal with unsaved data: "Your answers will be lost. You can restart anytime"
+
+**Technical implementation:**
+
+- Toast calls integrated at the service layer (`cancellationService.ts`) for database operation feedback
+- Hook layer (`useCancellationFlow.ts`) handles business logic success/error states
+- Component layer validates user input and provides immediate feedback
+- Centralized error message function (`getErrorMessage`) provides consistent, helpful error descriptions based on error type
+
+This system ensures no user action goes unacknowledged, and every error scenario provides clear, actionable guidance—making the statement "users get clean feedback when anything fails" demonstrably true.
