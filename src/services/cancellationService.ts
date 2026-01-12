@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { SurveyAnswers } from '@/components/cancellation/CancellationSurveyModal';
+import { toast } from 'sonner';
 
 export interface CreateCancellationParams extends SurveyAnswers {
   userId: string;
@@ -40,6 +41,26 @@ export interface SubscriptionRecord {
   updated_at: string;
 }
 
+const getErrorMessage = (error: unknown) => {
+  if (typeof error === 'object' && error !== null) {
+    const err = error as { code?: string; message?: string };
+    if (err.code === 'PGRST301') {
+      return 'Database connection timeout. Please check your internet connection and try again.';
+    }
+    if (err.code === 'NETWORK_ERROR') {
+      return 'Network error. Please check your internet connection.';
+    }
+    if (err.message?.includes('timeout')) {
+      return 'Request timed out. Please try again.';
+    }
+    if (err.message?.includes('network')) {
+      return 'Network connectivity issue. Please check your connection.';
+    }
+    return err.message || 'An unexpected error occurred.';
+  }
+  return 'An unexpected error occurred.';
+};
+
 /**
  * Creates a cancellation record in the database
  */
@@ -69,6 +90,10 @@ export const createCancellation = async (params: CreateCancellationParams): Prom
 
   if (error) {
     console.error('Error creating cancellation:', error);
+    const errorMessage = getErrorMessage(error);
+    toast.error('Database error', {
+      description: errorMessage
+    });
     throw new Error('Failed to create cancellation record');
   }
 
@@ -94,6 +119,10 @@ export const updateSubscriptionStatus = async (
 
   if (error) {
     console.error('Error updating subscription status:', error);
+    const errorMessage = getErrorMessage(error);
+    toast.error('Subscription update failed', {
+      description: errorMessage
+    });
     throw new Error('Failed to update subscription status');
   }
 
@@ -170,6 +199,7 @@ export const processCancellation = async (params: CreateCancellationParams): Pro
     return { cancellation, subscription };
   } catch (error) {
     console.error('Error processing cancellation in service:', error); // Added for debugging
+    // Don't show additional toast here as it's already shown in createCancellation/updateSubscriptionStatus
     throw new Error('Failed to process cancellation. Please try again.');
   }
 };
@@ -185,7 +215,7 @@ export const processDownsellAcceptance = async (params: {
   reason: string;
   reasonDetail?: string;
   offeredDiscountPrice: number;
-}): Promise<{
+} & Partial<SurveyAnswers>): Promise<{
   cancellation: CancellationRecord;
   subscription: SubscriptionRecord;
 }> => {
@@ -193,10 +223,10 @@ export const processDownsellAcceptance = async (params: {
     const cancellation = await createCancellation({
       ...params,
       acceptedDownsell: true,
-      foundJobWithMigrateMate: null,
-      rolesAppliedThroughMigrateMate: null,
-      companiesEmailedDirectly: null,
-      companiesInterviewedWith: null,
+      foundJobWithMigrateMate: params.foundJobWithMigrateMate || null,
+      rolesAppliedThroughMigrateMate: params.rolesAppliedThroughMigrateMate || null,
+      companiesEmailedDirectly: params.companiesEmailedDirectly || null,
+      companiesInterviewedWith: params.companiesInterviewedWith || null,
     });
 
     const { data: updatedSubscription, error } = await supabase
@@ -211,6 +241,11 @@ export const processDownsellAcceptance = async (params: {
       .single();
 
     if (error) {
+      console.error('Error updating subscription with discount:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error('Discount application failed', {
+        description: errorMessage
+      });
       throw error;
     }
 

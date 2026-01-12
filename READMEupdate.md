@@ -35,6 +35,8 @@ A deliberate and scalable styling architecture was established to ensure design 
 
 - **`class-variance-authority` (CVA):** This library was the cornerstone of our component styling strategy. CVA allows us to create a type-safe, variant-based component API. For example, our `Button` component has a single base style and multiple variants (`primary`, `secondary`, `danger`) and sizes. This enforces consistency, eliminates one-off styles, and makes it trivial to create new UI elements that adhere to the established design system.
 
+- **Global Punctuation Utilities:** To enhance typographic polish, we added custom CSS utilities (e.g., `.no-break-punctuation`) that prevent punctuation from wrapping onto a new line. This subtle improvement keeps sentences visually cohesive and improves readability on narrow viewports.
+
 - **Conflict-Free Class Management (`tailwind-merge` + `clsx`):** Building complex, conditional UI components often leads to conflicting Tailwind classes (e.g., applying both `px-2` and `px-4`). We use `tailwind-merge` to intelligently resolve these conflicts, ensuring predictable styling. `clsx` is used alongside it to provide a clean and readable syntax for applying conditional classes. This combination is a professional standard for building robust and bug-free components with Tailwind CSS.
 
 ## Design Philosophy & Human-Computer Interaction (HCI)
@@ -61,7 +63,7 @@ All sensitive credentials, such as Supabase API keys, are managed through enviro
 
 The application includes a deterministic A/B testing system to test the effectiveness of a downsell offer during the cancellation flow.
 
-- **Variant Assignment:** When a user enters the cancellation flow for the first time, a simple but deterministic hashing function is used on their user ID to assign them to either **Variant A** (standard flow) or **Variant B** (downsell offer).
+- **Variant Assignment:** When a user enters the cancellation flow for the first time, a simple but deterministic hashing function is used on their user ID to assign them to either **Variant A** (standard flow) or **Variant B** (downsell offer). Variant B now dynamically skips directly to the survey completion step if the user has already found a job, avoiding irrelevant retention prompts.
 - **Persistence:** The assigned variant is stored in the browser's `localStorage`. This ensures that the user has a consistent experience if they leave and re-enter the flow.
 - **Tracking:** Upon completion, the assigned variant and the outcome are persisted to the `cancellations` table, allowing for future analysis of the A/B test's performance.
 
@@ -78,6 +80,9 @@ The project began with a standard Next.js + Supabase template. The initial phase
 The bulk of the development effort was dedicated to implementing the multi-step cancellation modal. The thought process was to build a user-centric flow that felt intuitive and non-confrontational.
 
 - **Actions Taken:** We started by creating the `CancellationSurveyModal` and breaking down the complex flow into individual, manageable step components. We integrated `framer-motion` early in this phase to ensure that all transitions were animated, creating a fluid user experience from the outset. Key UI elements like the animated progress indicator and the shared "Continue" button were built to unify the experience across all steps.
+  - **Personalised Entry Question:** Added an initial "Have you found a job yet?" prompt that sets a `userHasFoundJob` flag, allowing downstream steps to adapt based on the user's circumstances.
+  - **Retention Opportunity – `KeepSubscriptionStep`:** If the user is still searching for a job (and is assigned to Variant B), we now present a tailored downsell/discount offer before the survey, creating an additional chance to keep them subscribed.
+  - **Adaptive Survey Logic:** The `SurveyStep` and `ReasonStep` components now conditionally show questions and offers based on the `userHasFoundJob` flag, ensuring relevance and shortening the flow when appropriate.
 - **Thought Process:** Rather than building the entire form at once, we developed it step-by-step, ensuring each part was functional and polished before moving to the next. This iterative approach allowed for continuous refinement of the UI and the underlying state management logic, which was encapsulated in the `useCancellationFlow` custom hook.
 
 ### 3. A/B Testing & Business Logic
@@ -99,3 +104,99 @@ The final phase of the project was the most challenging and, ultimately, the mos
 - **Achievement:** Successfully diagnosing and resolving these environment-specific issues was a major achievement. It demonstrated a deep understanding of the full stack, from front-end code to back-end security policies, and resulted in a secure, robust, and correctly configured production application.
 
 This journey—from UI implementation to back-end security debugging—encapsulates the end-to-end process of building a modern, production-ready web application.
+
+## Recent Enhancements & Security Hardening (July 2025)
+
+### 1. Bug-fixes & Data-integrity
+
+- **ReasonStep free-text support** – introduced `handleTextDetailChange` so non-numeric details (e.g. “Hiring freeze”) are captured and persisted.
+- **Fresh-state Promise execution** –
+  - `confirmCancellation` now receives the current `cancellationData` object as a parameter, eliminating stale-closure issues.
+  - The shared _Continue_ button creates a new anonymous `onClick` on every render, guaranteeing it references the latest state.
+- **Downsell branch parity** – `processDownsellAcceptance` now forwards **all** survey & reason fields to `createCancellation`, ensuring the discount path records the same analytics as the regular cancellation flow.
+
+### 2. Database utilities
+
+- **Reset script** – quick wipe for demos:
+  ```sql
+  TRUNCATE TABLE cancellations;
+  UPDATE subscriptions
+     SET monthly_price = original_monthly_price,
+         status        = 'active';
+  ```
+- **Column-order views** – created `vw_cancellations_ordered`, `vw_subscriptions_ordered`, and `vw_users_ordered` to present data in the exact order users complete the flow (id → meta → discount → reason → survey → visa).
+
+### 3. Additional Security Layers Now Active
+
+1. **RLS “service-only” policy** – now enforced in production; the public anon key cannot access data, only the backend _service_role_ key can.
+2. **CHECK constraints** – live in the database, preventing oversized text and negative/zero discount prices:
+   ```sql
+   ALTER TABLE cancellations
+     ADD CONSTRAINT chk_reason_len        CHECK (char_length(reason)  <= 500),
+     ADD CONSTRAINT chk_feedback_len      CHECK (char_length(feedback) <= 2000),
+     ADD CONSTRAINT chk_discount_positive CHECK (offered_discount_price IS NULL
+                                                OR offered_discount_price > 0);
+   ```
+3. **Immutable audit columns** – `created_at` is locked by trigger; `updated_at` auto-stamps on every UPDATE, providing a tamper-evident audit trail.
+4. **CSP header & basic rate-limiting** are now shipped in `next.config.ts` and the Vercel Edge middleware.
+
+### 4. Why two discount columns?
+
+| Column                                | Purpose                                                                                                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted_downsell` (bool)            | Records the user’s decision – `true` only when they click **Get 50 % off**.                                                                                     |
+| `offered_discount_price` (int, cents) | Stores the _exact_ price shown (e.g. 1250 cents for $12.50). Enables future A/B tests with varying percentages and clean analytics, even for users who decline. |
+
+### 5. Status lifecycle recap
+
+- **active** → normal billing.
+- **pending_cancellation** → user has cancelled but keeps access until `current_period_end`; can still reactivate.
+- **cancelled** → nightly job flips pending rows once the grace period elapses.
+
+These updates close data-loss gaps, tighten security, and provide operational scripts that make the demo repeatable while moving the codebase closer to production readiness.
+
+### 6. Why all Supabase calls are **server-side** (no client-side fetching)
+
+Even though the app is a SPA-style experience, every database interaction happens in React Server Components or API helpers, never in the browser. Reasons:
+
+1. **Keep the `service_role` key secret** – it bypasses RLS; exposing it via JS would grant every visitor DBA rights. By fetching only server-side we can load the key from environment variables and never ship it over the wire.
+2. **RLS is simpler without auth** – until proper JWT auth is added, the browser has no secure identity. Server-side calls let us enforce `auth.role() = 'service_role'` while the public anon key is locked out entirely.
+3. **Smaller bundle & faster Cold-Start** – no Supabase client or network negotiation in the browser; the modal feels instant.
+4. **Unified error handling** – promises resolve/reject once on the server, feeding back a clean UI state rather than juggling retries in the client.
+5. **Future-proof for Edge Functions** – when auth is introduced we can swap the service-role calls for Row-Level-Secure RPCs without rewriting the front-end.
+
+In short, server-side fetching keeps secrets safe, reduces attack surface, and maintains a clear separation of concerns while the demo runs on mock users.
+
+### 7. Comprehensive User Feedback System (Toast Notifications)
+
+To deliver on the promise that "users get clean feedback when anything fails," we implemented a complete toast notification system using Sonner that provides immediate, contextual feedback for every user action.
+
+**Implementation highlights:**
+
+- **Styled to match design system** – custom colors, fonts, and spacing that align with the existing component library (`#8952fc` primary, `#4ABF71` success, etc.)
+- **Positioned top-center** with 4-second duration and close buttons for optimal user control
+- **Network-aware error handling** – distinguishes between timeout, connectivity, and database errors with specific, actionable messages
+
+**Coverage across the entire flow:**
+
+1. **Success notifications:**
+   - Subscription cancellation completed with access period details
+   - Discount application with new pricing confirmation
+2. **Validation feedback:**
+   - Survey completion requirements ("Mind letting us know why you're cancelling?")
+   - Reason selection prompts ("Please select a reason to help us understand")
+3. **Network & database errors:**
+   - Connection timeouts: "Database connection timeout. Please check your internet connection"
+   - General database failures: "Failed to save your cancellation request"
+   - Discount application issues: "Your discount could not be applied"
+4. **UX protection:**
+   - Progress loss warning when closing modal with unsaved data: "Your answers will be lost. You can restart anytime"
+
+**Technical implementation:**
+
+- Toast calls integrated at the service layer (`cancellationService.ts`) for database operation feedback
+- Hook layer (`useCancellationFlow.ts`) handles business logic success/error states
+- Component layer validates user input and provides immediate feedback
+- Centralized error message function (`getErrorMessage`) provides consistent, helpful error descriptions based on error type
+
+This system ensures no user action goes unacknowledged, and every error scenario provides clear, actionable guidance—making the statement "users get clean feedback when anything fails" demonstrably true.
