@@ -183,11 +183,9 @@ export const processCancellation = async (params: CreateCancellationParams): Pro
   subscription: SubscriptionRecord;
 }> => {
   try {
-    console.log('Service received cancellation request:', params); // Added for debugging
     // Start a transaction-like operation
     // First create the cancellation record
     const cancellation = await createCancellation(params);
-    console.log('Cancellation record created:', cancellation); // Added for debugging
     
     // Then update the subscription status
     const subscription = await updateSubscriptionStatus(

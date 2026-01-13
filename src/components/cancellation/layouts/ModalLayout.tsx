@@ -42,7 +42,7 @@ const getPillStatus = (
 
 interface ModalLayoutProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (options?: { shouldRefresh?: boolean }) => void;
   onBack?: () => void;
   title: string;
   stepNumber: number | null;
@@ -99,7 +99,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
       {isOpen && (
         <motion.div
           className={cn(modalVariants({ isOpen }))}
-          onClick={onClose}
+          onClick={() => onClose()}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

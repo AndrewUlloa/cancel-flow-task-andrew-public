@@ -26,7 +26,7 @@ export interface SurveyAnswers {
 
 interface CancellationSurveyModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (options?: { shouldRefresh?: boolean }) => void;
   onBack: () => void;
   userId: string;
   subscriptionId: string;
@@ -93,6 +93,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   const [isSurveyStepComplete, setIsSurveyStepComplete] = useState(false);
   const [cancellationReason, setCancellationReason] = useState<string | null>(null);
   const [isReasonStepComplete, setIsReasonStepComplete] = useState(false);
+  const [shouldRefreshOnClose, setShouldRefreshOnClose] = useState(false);
 
   // Prevent scrolling when modal is open
   useEffect(() => {
@@ -130,6 +131,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       setShowCompletionHighlight(false);
       setCancellationReason(null);
       setUserHasFoundJob(null);
+      setShouldRefreshOnClose(false);
       resetFlow();
     }
   }, [isOpen, resetFlow]);
@@ -188,6 +190,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
     setIsInitialRender(true);
     setShowCompletionHighlight(false);
     setUserHasFoundJob(null);
+    setShouldRefreshOnClose(false);
   };
 
   const handleContinue = () => {
@@ -203,6 +206,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       if (variant === 'B') {
         setShowCompletionHighlight(true);
         setTimeout(() => {
+          setShouldRefreshOnClose(true);
           confirmCancellation(cancellationData);
           changeView('completion');
           setShowCompletionHighlight(false);
@@ -216,6 +220,7 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       // Trigger a short visual highlight so the progress pill can turn green before leaving
       setShowCompletionHighlight(true);
       setTimeout(() => {
+        setShouldRefreshOnClose(true);
         confirmCancellation(cancellationData);
         changeView('completion');
         setShowCompletionHighlight(false);
@@ -238,9 +243,10 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
   };
 
   const handleFinish = () => {
+    const shouldRefresh = shouldRefreshOnClose;
     // Reset all inputs before closing - following web HCI best practices
     resetAllInputs();
-    onClose();
+    onClose({ shouldRefresh });
   };
 
   const handleModalClose = () => {
@@ -251,13 +257,15 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
         description: 'Your answers will be lost. You can restart the cancellation anytime from your profile.'
       });
     }
+    const shouldRefresh = shouldRefreshOnClose;
     resetAllInputs();
-    onClose();
+    onClose({ shouldRefresh });
   };
 
   const handleAcceptOffer = async () => {
     try {
       await acceptDownsell();
+      setShouldRefreshOnClose(true);
       setShowCompletionHighlight(true);
       setTimeout(() => {
         changeView('discount-confirmation');
@@ -265,8 +273,6 @@ const CancellationSurveyModal: React.FC<CancellationSurveyModalProps> = ({
       }, 800);
     } catch {
       // Error is already logged in the hook, no need to log again.
-      // You could potentially show a toast notification here.
-      console.log('UI received an error from acceptDownsell');
     }
   };
 

@@ -200,3 +200,70 @@ To deliver on the promise that "users get clean feedback when anything fails," w
 - Centralized error message function (`getErrorMessage`) provides consistent, helpful error descriptions based on error type
 
 This system ensures no user action goes unacknowledged, and every error scenario provides clear, actionable guidance—making the statement "users get clean feedback when anything fails" demonstrably true.
+
+## Current status (Jan 2026)
+
+- All automated tests are green: unit, component, and Playwright E2E.
+- Playwright E2E now covers 8 scenarios: full Variant B branching (job found vs not found, accept/decline downsell, reason flow) plus the linear Variant A flow and subscription refresh behaviors.
+- Variant B has more cases because it includes downsell + job-status branching; Variant A is a single linear path.
+- E2E runs are fully mocked via Playwright route handlers for Supabase REST calls, so they are deterministic and do not require a live Supabase instance.
+- Jest unit/component tests cover hooks (`useABTesting`, `useCancellationFlow`), services (`cancellationService`), and the key UI steps (`CancellationSurveyModal`, `InitialStep`, `ReasonStep`).
+
+## Testing
+
+The project includes comprehensive test coverage across three layers:
+
+### Test Structure
+
+- **Unit Tests** (`src/__tests__/unit/`): Test business logic, hooks, and service functions
+
+  - `useABTesting.test.ts` - A/B variant assignment and localStorage persistence
+  - `useCancellationFlow.test.ts` - Flow state management, step transitions, and error handling
+  - `cancellationService.test.ts` - Input validation, sanitization, and date calculations
+
+- **Component Tests** (`src/__tests__/components/`): Test React components with React Testing Library
+
+  - `CancellationSurveyModal.test.tsx` - Modal rendering and basic interactions
+  - `InitialStep.test.tsx` - Initial step user interactions
+  - `ReasonStep.test.tsx` - Reason selection, detail input, and discount offer logic
+
+- **E2E Tests** (`e2e/`): Full user flow tests with Playwright
+  - `cancellation-flow.spec.ts` - Complete cancellation flows for Variant A and B, including downsell accept/decline paths, survey completion, reason entry, and subscription refresh behaviors
+
+### Running Tests
+
+```bash
+# Run all unit and component tests
+npm test
+
+# Run tests in watch mode during development
+npm run test:watch
+
+# Generate coverage report
+npm run test:coverage
+
+# Run E2E tests (requires dev server running)
+npm run test:e2e
+
+# Run E2E tests with UI mode
+npm run test:e2e:ui
+```
+
+### Test Setup
+
+Tests use:
+
+- **Jest** for unit and component testing with jsdom environment
+- **React Testing Library** for component testing with user-centric queries
+- **MSW (Mock Service Worker)** for API mocking in unit/component tests
+- **Playwright** for end-to-end browser testing
+
+Test fixtures and mocks are located in `tests/fixtures/` and `tests/msw/`.
+
+### Test Coverage Goals
+
+- **Unit Tests**: Cover all business logic, validation, and state management
+- **Component Tests**: Verify UI interactions, form validation, and user feedback
+- **E2E Tests**: Validate complete user flows including A/B test variants
+
+All tests are designed to be deterministic and avoid flakiness through MSW mocking (unit/component) and Playwright route mocking (E2E), plus explicit waits for UI state (collapsible transitions, button enablement).

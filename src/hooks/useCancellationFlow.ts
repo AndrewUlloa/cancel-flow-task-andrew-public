@@ -152,7 +152,6 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
       setError(null);
 
       try {
-        console.log('Starting cancellation process with data:', data);
         const finalData: CreateCancellationParams = {
           ...data,
           reason: data.reason || 'Not specified',
@@ -169,10 +168,8 @@ export const useCancellationFlow = ({ userId, subscriptionId, monthlyPrice, curr
           throw new Error(validationErrors.join(', '));
         }
 
-        console.log('Submitting sanitized data to service:', finalData);
         await processCancellation(finalData);
 
-        console.log('Cancellation process completed successfully.');
         toast.success('Subscription cancelled successfully', {
           description: 'Your cancellation has been processed and you\'ll receive access until your billing period ends.'
         });

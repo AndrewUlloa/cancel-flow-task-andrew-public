@@ -75,7 +75,6 @@ export default function ProfilePage() {
     try {
       await reactivateSubscription(subscription.id);
       await refreshSubscription();
-      console.log('Subscription reactivated successfully');
     } catch (error) {
       console.error('Failed to reactivate subscription:', error);
       // You could add a toast notification here for better UX
@@ -114,9 +113,7 @@ export default function ProfilePage() {
     img.src = imageUrl;
     
     // Optional: Handle load success/error
-    img.onload = () => {
-      console.log('Modal image preloaded successfully');
-    };
+    img.onload = () => {};
     img.onerror = () => {
       console.warn('Failed to preload modal image');
     };
@@ -126,34 +123,31 @@ export default function ProfilePage() {
     setIsSigningOut(true);
     // Simulate sign out delay
     setTimeout(() => {
-      console.log('User signed out');
       setIsSigningOut(false);
     }, 1000);
   };
 
   const handleClose = () => {
-    console.log('Navigate to jobs');
   };
 
   const handleContactSupport = () => {
-    console.log('Support contact clicked');
   };
 
   const handleUpdatePaymentMethod = () => {
-    console.log('Update card clicked');
   };
 
   const handleViewBillingHistory = () => {
-    console.log('Invoice history clicked');
   };
 
   const handleCancelSubscription = () => {
     setIsCancellationModalOpen(true);
   };
 
-  const handleModalClose = () => {
+  const handleModalClose = (options?: { shouldRefresh?: boolean }) => {
     setIsCancellationModalOpen(false);
-    refreshSubscription();
+    if (options?.shouldRefresh) {
+      refreshSubscription();
+    }
   };
 
   const handleModalBack = () => {
