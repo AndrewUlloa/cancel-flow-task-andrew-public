@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabase';
 import { SurveyAnswers } from '@/components/cancellation/CancellationSurveyModal';
 import { toast } from 'sonner';
 
@@ -43,7 +42,11 @@ export interface SubscriptionRecord {
 
 const getErrorMessage = (error: unknown) => {
   if (typeof error === 'object' && error !== null) {
-    const err = error as { code?: string; message?: string };
+    const err = error as { code?: string; message?: string; details?: string; error?: string };
+    // Check for API error response format
+    if (err.error) {
+      return err.details || err.error || 'An unexpected error occurred.';
+    }
     if (err.code === 'PGRST301') {
       return 'Database connection timeout. Please check your internet connection and try again.';
     }
@@ -56,122 +59,93 @@ const getErrorMessage = (error: unknown) => {
     if (err.message?.includes('network')) {
       return 'Network connectivity issue. Please check your connection.';
     }
-    return err.message || 'An unexpected error occurred.';
+    return err.message || err.details || 'An unexpected error occurred.';
   }
   return 'An unexpected error occurred.';
 };
 
 /**
- * Creates a cancellation record in the database
+ * Creates a cancellation record in the database via server-side API
  */
 export const createCancellation = async (params: CreateCancellationParams): Promise<CancellationRecord> => {
-  const { data, error } = await supabase
-    .from('cancellations')
-    .insert([
-      {
-        user_id: params.userId,
-        subscription_id: params.subscriptionId,
-        downsell_variant: params.downsellVariant,
-        reason: params.reason,
-        accepted_downsell: params.acceptedDownsell,
-        feedback: params.feedback,
-        reason_detail: params.reasonDetail,
-        offered_discount_price: params.offeredDiscountPrice,
-        found_job_with_migratemate: params.foundJobWithMigrateMate,
-        roles_applied_through_migratemate: params.rolesAppliedThroughMigrateMate,
-        companies_emailed_directly: params.companiesEmailedDirectly,
-        companies_interviewed_with: params.companiesInterviewedWith,
-        provides_lawyer: params.providesLawyer,
-        visa_type: params.visaType,
-      }
-    ])
-    .select()
-    .single();
+  const response = await fetch('/api/cancellations', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  });
 
-  if (error) {
-    console.error('Error creating cancellation:', error);
-    const errorMessage = getErrorMessage(error);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+    console.error('Error creating cancellation:', errorData);
+    const errorMessage = getErrorMessage(errorData);
     toast.error('Database error', {
       description: errorMessage
     });
     throw new Error('Failed to create cancellation record');
   }
 
+  const { data } = await response.json();
   return data;
 };
 
 /**
- * Updates subscription status to pending_cancellation
+ * Updates subscription status via server-side API
  */
 export const updateSubscriptionStatus = async (
   subscriptionId: string, 
   status: 'active' | 'pending_cancellation' | 'cancelled'
 ): Promise<SubscriptionRecord> => {
-  const { data, error } = await supabase
-    .from('subscriptions')
-    .update({ 
-      status,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', subscriptionId)
-    .select()
-    .single();
+  const response = await fetch(`/api/subscriptions/${subscriptionId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ status }),
+  });
 
-  if (error) {
-    console.error('Error updating subscription status:', error);
-    const errorMessage = getErrorMessage(error);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+    console.error('Error updating subscription status:', errorData);
+    const errorMessage = getErrorMessage(errorData);
     toast.error('Subscription update failed', {
       description: errorMessage
     });
     throw new Error('Failed to update subscription status');
   }
 
+  const { data } = await response.json();
   return data;
 };
 
 /**
- * Gets user's subscription information
+ * Gets user's subscription information via server-side API
  */
 export const getUserSubscription = async (userId: string): Promise<SubscriptionRecord | null> => {
-  const { data, error } = await supabase
-    .from('subscriptions')
-    .select('*')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const response = await fetch(`/api/subscriptions/by-user/${userId}`);
 
-  if (error) {
-    if (error.code === 'PGRST116') { // No rows found
-      return null;
-    }
-    console.error('Error fetching subscription:', error);
+  if (!response.ok) {
+    console.error('Error fetching subscription:', response.statusText);
     throw new Error('Failed to fetch subscription information');
   }
 
+  const { data } = await response.json();
   return data;
 };
 
 /**
- * Gets existing cancellation record for a user
+ * Gets existing cancellation record for a user via server-side API
  */
 export const getExistingCancellation = async (userId: string): Promise<CancellationRecord | null> => {
-  const { data, error } = await supabase
-    .from('cancellations')
-    .select('*')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .single();
+  const response = await fetch(`/api/cancellations/${userId}`);
 
-  if (error) {
-    if (error.code === 'PGRST116') { // No rows found
-      return null;
-    }
-    console.error('Error fetching cancellation:', error);
+  if (!response.ok) {
+    console.error('Error fetching cancellation:', response.statusText);
     throw new Error('Failed to fetch cancellation information');
   }
 
+  const { data } = await response.json();
   return data;
 };
 
@@ -227,26 +201,28 @@ export const processDownsellAcceptance = async (params: {
       companiesInterviewedWith: params.companiesInterviewedWith || null,
     });
 
-    const { data: updatedSubscription, error } = await supabase
-      .from('subscriptions')
-      .update({
+    const response = await fetch(`/api/subscriptions/${params.subscriptionId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
         monthly_price: params.offeredDiscountPrice,
         status: 'active', // Keep subscription active
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', params.subscriptionId)
-      .select()
-      .single();
+      }),
+    });
 
-    if (error) {
-      console.error('Error updating subscription with discount:', error);
-      const errorMessage = getErrorMessage(error);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      console.error('Error updating subscription with discount:', errorData);
+      const errorMessage = getErrorMessage(errorData);
       toast.error('Discount application failed', {
         description: errorMessage
       });
-      throw error;
+      throw new Error(errorMessage);
     }
 
+    const { data: updatedSubscription } = await response.json();
     return { cancellation, subscription: updatedSubscription };
   } catch (error) {
     console.error('Error processing downsell acceptance:', error);
@@ -255,26 +231,23 @@ export const processDownsellAcceptance = async (params: {
 };
 
 /**
- * Checks if a user has accepted a downsell offer in the current billing period.
+ * Checks if a user has accepted a downsell offer in the current billing period via server-side API.
  */
 export const hasUserAcceptedDownsellRecently = async (userId: string, currentPeriodEnd: string): Promise<boolean> => {
-  const periodStartDate = new Date(currentPeriodEnd);
-  periodStartDate.setDate(periodStartDate.getDate() - 30); // Approximate start of the billing period
+  const params = new URLSearchParams({
+    userId,
+    currentPeriodEnd,
+  });
 
-  const { data, error } = await supabase
-    .from('cancellations')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('accepted_downsell', true)
-    .gte('created_at', periodStartDate.toISOString())
-    .limit(1);
+  const response = await fetch(`/api/cancellations/check-downsell?${params.toString()}`);
 
-  if (error) {
-    console.error('Error checking for recent downsell acceptance:', error);
+  if (!response.ok) {
+    console.error('Error checking for recent downsell acceptance:', response.statusText);
     return false; // Fail safe: assume they are eligible if the check fails
   }
 
-  return data && data.length > 0;
+  const { data } = await response.json();
+  return data === true;
 };
 
 /**
@@ -296,27 +269,37 @@ export const getDaysUntilAccessEnds = (currentPeriodEnd: string): number => {
 };
 
 /**
- * Reactivates a subscription that was cancelled but still within the grace period.
+ * Reactivates a subscription that was cancelled but still within the grace period via server-side API.
  * This allows users to restore their subscription with the same pricing and billing date.
  * Best practice: Only allow reactivation before current_period_end to maintain original billing cycle.
  */
 export const reactivateSubscription = async (subscriptionId: string): Promise<SubscriptionRecord> => {
-  const { data, error } = await supabase
-    .from('subscriptions')
-    .update({ 
-      status: 'active',
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', subscriptionId)
-    .eq('status', 'pending_cancellation') // Only allow reactivation of pending cancellations
-    .select()
-    .single();
+  // First check if subscription is in pending_cancellation status
+  const subResponse = await fetch(`/api/subscriptions/${subscriptionId}`);
+  if (!subResponse.ok) {
+    throw new Error('Failed to fetch subscription');
+  }
+  
+  const { data: subscription } = await subResponse.json();
+  if (subscription?.status !== 'pending_cancellation') {
+    throw new Error('Subscription is not in pending cancellation status');
+  }
 
-  if (error) {
-    console.error('Error reactivating subscription:', error);
+  const response = await fetch(`/api/subscriptions/${subscriptionId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ status: 'active' }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+    console.error('Error reactivating subscription:', errorData);
     throw new Error('Failed to reactivate subscription');
   }
 
+  const { data } = await response.json();
   return data;
 };
 

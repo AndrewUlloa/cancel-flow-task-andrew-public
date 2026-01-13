@@ -2,6 +2,22 @@
 
 This project implements a comprehensive and secure subscription cancellation flow for Migrate Mate. It was built as a demonstration of front-end development skills, covering UI/UX implementation from a Figma design, complex state management, A/B testing, and robust security practices with a Supabase back-end.
 
+## For Reviewers: Interacting with the Hosted Demo
+
+**No local setup required!** The application is deployed to Vercel and connects to a live Supabase database. You can:
+
+1. **Access the deployed application** via the Vercel URL
+2. **Interact with the full cancellation flow** - all actions write to the real database
+3. **Verify RLS is enforced** - see `scripts/verify-rls.md` for instructions on proving that anonymous access is blocked
+4. **Check the database** - view data in Supabase dashboard to see cancellations and subscription updates in real-time
+
+**Key Points:**
+
+- All database operations go through server-side API routes (`/app/api/*`)
+- The `service_role` key is never exposed to the browser (check DevTools Network tab)
+- RLS policies prevent the public `anon` key from accessing business tables
+- The application demonstrates production-ready security patterns without requiring user authentication
+
 ## Architecture & Tech Stack
 
 The application is a modern, server-rendered React application built on the **Next.js App Router**. This provides a robust foundation with features like server-side rendering, API routes, and optimized performance out of the box.
@@ -53,7 +69,31 @@ Security was a critical consideration throughout the development process, with a
 
 ### Row-Level Security (RLS)
 
-The primary security mechanism is Supabase's Row-Level Security (RLS). RLS is enabled on the production database to ensure that data is not exposed or manipulated without authorization. We implemented permissive `SELECT`, `INSERT`, and `UPDATE` policies for the `subscriptions` and `cancellations` tables, which would be tightened in a real-world application with user authentication to ensure users can only access their own data.
+The primary security mechanism is Supabase's Row-Level Security (RLS). RLS is enabled and **strictly enforced** on all business tables (`cancellations`, `subscriptions`) to ensure that data is not exposed or manipulated without authorization.
+
+**Current Implementation:**
+
+- **Service-role only access**: Only the `service_role` key can read or write to `cancellations` and `subscriptions` tables
+- **Anonymous access blocked**: The public `anon` key is explicitly denied access via RLS policies
+- **Server-side API routes**: All database operations go through Next.js API routes (`/app/api/*`) that use `getSupabaseAdmin()` with the `service_role` key
+- **Client-side isolation**: The browser never receives the `service_role` key; it only calls our API routes via standard `fetch()` requests
+
+**How Reviewers Can Interact:**
+The hosted application on Vercel connects to a live Supabase database. Reviewers can:
+
+- ✅ Use the deployed application URL to interact with the full cancellation flow
+- ✅ See real data being written to the Supabase database
+- ✅ Verify RLS is working by checking that the `anon` key cannot access data (see `scripts/verify-rls.sql`)
+- ✅ Inspect data in the Supabase Dashboard (if granted access): open the Supabase project → Table Editor → `public.cancellations` and `public.subscriptions` to see live rows written by the app
+
+**Verification:**
+Run `scripts/verify-rls.sql` against your Supabase database to demonstrate that:
+
+1. Anonymous users (`anon` role) cannot read or write to business tables
+2. Service role can access data (as used by the application)
+
+**Production Path:**
+In a production environment with user authentication, these policies would be replaced with `auth.uid()`-based policies that allow users to access only their own data via authenticated JWT tokens, while maintaining the same server-side API architecture.
 
 ### Environment Variable Management
 
@@ -128,7 +168,7 @@ This journey—from UI implementation to back-end security debugging—encapsula
 
 ### 3. Additional Security Layers Now Active
 
-1. **RLS “service-only” policy** – now enforced in production; the public anon key cannot access data, only the backend _service_role_ key can.
+1. **RLS "service-only" policy** – strictly enforced in production; the public anon key is explicitly blocked from accessing `cancellations` and `subscriptions` tables. Only server-side API routes using the `service_role` key can access data. See `scripts/verify-rls.sql` for verification.
 2. **CHECK constraints** – live in the database, preventing oversized text and negative/zero discount prices:
    ```sql
    ALTER TABLE cancellations
@@ -155,17 +195,33 @@ This journey—from UI implementation to back-end security debugging—encapsula
 
 These updates close data-loss gaps, tighten security, and provide operational scripts that make the demo repeatable while moving the codebase closer to production readiness.
 
-### 6. Why all Supabase calls are **server-side** (no client-side fetching)
+### 6. Server-Side API Architecture (No Client-Side Database Access)
 
-Even though the app is a SPA-style experience, every database interaction happens in React Server Components or API helpers, never in the browser. Reasons:
+Even though the app provides a SPA-style experience, **every database interaction happens through Next.js API routes** (`/app/api/*`), never directly from the browser. The client-side code calls these API routes via standard `fetch()` requests.
 
-1. **Keep the `service_role` key secret** – it bypasses RLS; exposing it via JS would grant every visitor DBA rights. By fetching only server-side we can load the key from environment variables and never ship it over the wire.
-2. **RLS is simpler without auth** – until proper JWT auth is added, the browser has no secure identity. Server-side calls let us enforce `auth.role() = 'service_role'` while the public anon key is locked out entirely.
-3. **Smaller bundle & faster Cold-Start** – no Supabase client or network negotiation in the browser; the modal feels instant.
-4. **Unified error handling** – promises resolve/reject once on the server, feeding back a clean UI state rather than juggling retries in the client.
-5. **Future-proof for Edge Functions** – when auth is introduced we can swap the service-role calls for Row-Level-Secure RPCs without rewriting the front-end.
+**Architecture:**
 
-In short, server-side fetching keeps secrets safe, reduces attack surface, and maintains a clear separation of concerns while the demo runs on mock users.
+- **API Routes** (`/app/api/subscriptions/*`, `/app/api/cancellations/*`) handle all database operations
+- **Server-side Supabase client** uses `getSupabaseAdmin()` with `service_role` key (never exposed to browser)
+- **Client-side service layer** (`cancellationService.ts`) makes HTTP requests to API routes
+- **RLS policies** enforce that only `service_role` can access business tables
+
+**Why This Approach:**
+
+1. **Keep the `service_role` key secret** – it bypasses RLS; exposing it via JS would grant every visitor DBA rights. By using API routes, the key stays in server environment variables and never ships to the browser.
+2. **RLS enforcement** – the public `anon` key is locked out entirely. Only server-side code with `service_role` can access data, proving RLS is actually enforced.
+3. **Hosted demo works** – reviewers can interact with the live Supabase database through the deployed Vercel application without needing to run Supabase locally.
+4. **Smaller bundle** – no Supabase client library in the browser bundle; the modal feels instant.
+5. **Unified error handling** – promises resolve/reject once on the server, feeding back clean UI state.
+6. **Future-proof** – when auth is introduced, we can swap service-role calls for user-scoped RPCs without rewriting the front-end.
+
+**Verification:**
+
+- Run `scripts/verify-rls.sql` to prove `anon` role cannot access data
+- Check browser DevTools Network tab: all database calls go to `/api/*` routes, never directly to Supabase
+- Inspect API route code: all use `getSupabaseAdmin()` with `service_role` key
+
+In short, this architecture keeps secrets safe, proves RLS is enforced, and allows reviewers to interact with real data through the hosted application.
 
 ### 7. Comprehensive User Feedback System (Toast Notifications)
 
