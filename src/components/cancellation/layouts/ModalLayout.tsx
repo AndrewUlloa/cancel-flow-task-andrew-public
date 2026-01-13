@@ -277,7 +277,7 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
               </div>
 
               <button
-                onClick={onClose}
+                onClick={() => onClose()}
                 aria-label='Close modal'
                 className='absolute right-5 w-6 h-6 text-[#62605c] hover:text-[#41403d] transition-colors'
               >

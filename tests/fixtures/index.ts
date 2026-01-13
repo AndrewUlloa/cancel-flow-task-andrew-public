@@ -33,7 +33,7 @@ export const testFixtures = {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     } as SubscriptionRecord,
-  },
+  } as Record<string, SubscriptionRecord>,
 
   cancellations: {
     'test-user-1': {
@@ -45,6 +45,10 @@ export const testFixtures = {
       reason_detail: '12.50',
       accepted_downsell: true,
       offered_discount_price: 1250,
+      foundJobWithMigrateMate: 'yes',
+      rolesAppliedThroughMigrateMate: '1-5',
+      companiesEmailedDirectly: '0',
+      companiesInterviewedWith: '1-2',
       found_job_with_migratemate: 'yes',
       roles_applied_through_migratemate: '1-5',
       companies_emailed_directly: '0',
@@ -54,5 +58,5 @@ export const testFixtures = {
       feedback: 'Great platform overall',
       created_at: new Date().toISOString(),
     } as CancellationRecord,
-  },
+  } as Record<string, CancellationRecord>,
 };
