@@ -10,7 +10,7 @@ const CompletionStepYes: React.FC = () => {
         <div className="sm:hidden w-full">
           <div className="relative w-full h-[200px] rounded-xl shadow-[0px_0px_30px_0px_rgba(0,0,0,0.2)] overflow-hidden">
             <Image
-              src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+              src="/empire-state-compressed.jpg"
               alt="Empire State Building"
               fill
               sizes="100vw"

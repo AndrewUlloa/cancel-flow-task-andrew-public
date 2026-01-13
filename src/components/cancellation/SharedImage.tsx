@@ -13,7 +13,7 @@ const SharedImage: React.FC = () => {
         transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
       >
         <Image
-          src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+          src="/empire-state-compressed.jpg"
           alt="Empire State Building"
           fill
           sizes="(min-width: 1000px) 45vw, (min-width: 640px) 100vw, 100vw"

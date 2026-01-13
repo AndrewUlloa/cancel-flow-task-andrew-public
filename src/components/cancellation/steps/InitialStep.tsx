@@ -18,7 +18,7 @@ const InitialStep: React.FC<InitialStepProps> = ({ onNext }) => {
         <div className="w-full sm:hidden">
           <div className="relative w-full h-[122px] rounded-lg overflow-hidden">
             <Image
-              src="https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg"
+              src="/empire-state-compressed.jpg"
               alt="Empire State Building"
               fill
               sizes="100vw"

@@ -107,7 +107,7 @@ export default function ProfilePage() {
 
   // Preload images used in the cancellation modal to avoid loading delays
   useEffect(() => {
-    const imageUrl = 'https://gb4pqrhxyr1ffqke.public.blob.vercel-storage.com/empire-state-compressed.jpg';
+    const imageUrl = '/empire-state-compressed.jpg';
     
     // Create a new Image object to preload the image
     const img = new Image();
