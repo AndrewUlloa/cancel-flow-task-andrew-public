@@ -85,7 +85,7 @@ describe('CancellationSurveyModal', () => {
 
   it('should call onClose when modal backdrop is clicked', async () => {
     const onClose = jest.fn();
-    const { container } = render(<CancellationSurveyModal {...defaultProps} onClose={onClose} />);
+    render(<CancellationSurveyModal {...defaultProps} onClose={onClose} />);
 
     // ModalLayout typically has a backdrop that closes on click
     // This test verifies the modal renders and can be closed

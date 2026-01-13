@@ -48,9 +48,10 @@ describe('cancellationService', () => {
     });
 
     it('should reject invalid downsell variant', () => {
+      type DownsellVariant = 'A' | 'B';
       const errors = validateCancellationInput({
         ...validParams,
-        downsellVariant: 'C' as any,
+        downsellVariant: 'C' as unknown as DownsellVariant,
       });
       expect(errors).toContain('Invalid downsell variant');
     });
@@ -82,7 +83,7 @@ describe('cancellationService', () => {
     it('should reject invalid acceptedDownsell value', () => {
       const errors = validateCancellationInput({
         ...validParams,
-        acceptedDownsell: 'true' as any,
+        acceptedDownsell: 'true' as unknown as boolean,
       });
       expect(errors).toContain('Invalid downsell acceptance value');
     });

@@ -18,6 +18,16 @@ interface ProfileCardProps {
   loading?: boolean;
 }
 
+const formatDateUTC = (date?: string, includeYear = false): string => {
+  if (!date) return '';
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    ...(includeYear ? { year: 'numeric' } : {}),
+    timeZone: 'UTC',
+  });
+};
+
 const ProfileCard: React.FC<ProfileCardProps> = ({ 
   email, 
   subscriptionData, 
@@ -160,10 +170,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                   <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
                 ) : subscriptionData.currentPeriodEnd ? (
                   <p className="text-sm font-medium text-gray-900">
-                    {new Date(subscriptionData.currentPeriodEnd).toLocaleDateString('en-US', {
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {formatDateUTC(subscriptionData.currentPeriodEnd)}
                   </p>
                 ) : (
                   <div className="h-4 w-16 bg-gray-200 rounded" />
@@ -195,11 +202,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                       Your subscription has been cancelled
                     </p>
                     <p className="text-sm text-orange-700 mt-1">
-                      You&apos;ll continue to have full access until {subscriptionData.currentPeriodEnd && new Date(subscriptionData.currentPeriodEnd).toLocaleDateString('en-US', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}.
+                      You&apos;ll continue to have full access until {formatDateUTC(subscriptionData.currentPeriodEnd, true)}.
                     </p>
                   </div>
                 </div>

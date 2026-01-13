@@ -150,7 +150,7 @@ describe('useCancellationFlow', () => {
     await act(async () => {
       try {
         await result.current.confirmCancellation(result.current.cancellationData);
-      } catch (e) {
+      } catch (_e) {
         // Expected to throw
       }
     });
@@ -215,7 +215,7 @@ describe('useCancellationFlow', () => {
     await act(async () => {
       try {
         await result.current.acceptDownsell();
-      } catch (e) {
+      } catch (_e) {
         // Expected to throw
       }
     });

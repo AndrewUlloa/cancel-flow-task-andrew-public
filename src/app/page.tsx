@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getUserSubscription, SubscriptionRecord, reactivateSubscription, hasUserAcceptedDownsellRecently, getDaysUntilAccessEnds } from '@/services/cancellationService';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Components
 import Header from '@/components/profile/Header';
@@ -20,6 +21,35 @@ const simpleHash = (s: string): number => {
   }
   return hash;
 };
+
+const InfoIcon = ({ label }: { label: string }) => (
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <span
+        className="inline-flex items-center justify-center cursor-help"
+        aria-label={label}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-4 w-4 text-blue-500"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <circle cx="12" cy="16" r="1" />
+        </svg>
+      </span>
+    </TooltipTrigger>
+    <TooltipContent side="top" align="center">
+      <p>{label}</p>
+    </TooltipContent>
+  </Tooltip>
+);
 
 const usersRaw = [
   { email: 'dylan@migratemate.com', id: '550e8400-e29b-41d4-a716-446655440001' },
@@ -214,6 +244,43 @@ export default function ProfilePage() {
 
         </div>
       </div>
+
+      <footer className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <TooltipProvider delayDuration={150}>
+          <div className="bg-white shadow rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-blue-900">
+            <span className="font-medium">Project links</span>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline underline-offset-2"
+              >
+                GitHub
+                <InfoIcon label="View the source code on GitHub" />
+              </a>
+              <a
+                href="https://www.figma.com/design/jPpDD2pXO4LMsyOhKuk6fK/Cancellation-Flow?node-id=0-1&t=gdQA8PSJ8tW1Tpkt-1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline underline-offset-2"
+              >
+                Figma
+                <InfoIcon label="Open the cancellation flow design in Figma" />
+              </a>
+              <a
+                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew/blob/main/READMEupdate.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline underline-offset-2"
+              >
+                README
+                <InfoIcon label="Read the project overview and notes" />
+              </a>
+            </div>
+          </div>
+        </TooltipProvider>
+      </footer>
 
       {/* Cancellation Survey Modal */}
       {subscription && (
