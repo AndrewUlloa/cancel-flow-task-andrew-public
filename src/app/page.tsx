@@ -251,7 +251,7 @@ export default function ProfilePage() {
             <span className="font-medium">Project links</span>
             <div className="flex flex-wrap gap-3">
               <a
-                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew"
+                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew-public"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline underline-offset-2"
@@ -269,7 +269,7 @@ export default function ProfilePage() {
                 <InfoIcon label="Open the cancellation flow design in Figma" />
               </a>
               <a
-                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew/blob/main/READMEupdate.md"
+                href="https://github.com/AndrewUlloa/cancel-flow-task-andrew-public/blob/main/READMEupdate.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline underline-offset-2"
